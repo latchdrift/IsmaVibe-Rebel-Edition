@@ -1,0 +1,716 @@
+"""Offline tests: no speakers or network needed (python -m pytest tests)."""
+from types import SimpleNamespace
+
+from vibedeck import vibe
+
+
+def test_camelot_and_compat():
+    assert vibe.camelot("A", "MINOR") == "8A"
+    assert vibe.camelot("FSharp", "MAJOR") == "2B"
+    assert vibe.camelot("C#", "MINOR") == "12A"
+    assert vibe.key_compat("8A", "9A") == 0.9
+    assert vibe.key_compat("12A", "1A") == 0.9
+    assert vibe.key_compat("8A", "8B") == 0.85
+    assert vibe.bpm_compat(124, 62) == 1.0
+    assert vibe.energy_dir(120, 130) == "up"
+    assert vibe.energy_dir(128, 64) == "same"
+
+
+def test_autodj_modes():
+    import time
+    from vibedeck.autodj import AutoDJ
+    from vibedeck.demo import DemoBridge, DemoTidal
+    from vibedeck.server import Engine, LastFm
+
+    b = DemoBridge()
+    eng = Engine(b, DemoTidal(), LastFm(""))
+    dj = AutoDJ(eng, "end")
+    eng.autodj = dj
+
+    from vibedeck.demo import TRACKS
+
+    def near_end():
+        dur = TRACKS[b.queue[b.pos - 1]]["duration"]
+        b.started = time.time() - (dur - 10)
+
+    # 'end': queue still has songs after the current one -> do nothing
+    near_end(); dj.tick()
+    assert dj.last is None
+    # jump to the last song in the queue -> Auto-DJ appends the best match
+    b.pos = len(b.queue); near_end(); dj.tick()
+    assert dj.last and b.queue[-1] == dj.last["id"]
+    assert dj.last["id"] not in ("1001", "1002", "1003", "1004")  # never re-adds queued songs
+    # same song again -> no double add
+    n = len(b.queue); dj.tick(); assert len(b.queue) == n
+
+    # 'always': puts the pick right after the current song
+    dj.set_mode("always"); b.pos = 1; near_end(); dj.tick()
+    assert b.queue[1] == dj.last["id"]
+    assert dj.last["artist"] != "Midnight Ferry"  # current song's artist
+    assert len(set(b.queue)) == len(b.queue)      # no duplicates in the queue
+
+
+def test_audio_features(tmp_path):
+    from vibedeck.audio_features import (AudioFeatures, openkey_to_camelot,
+                                         keyof_to_camelot, _clean_title)
+    assert openkey_to_camelot("1m") == "8A"      # A minor
+    assert openkey_to_camelot("2m") == "9A"      # E minor
+    assert openkey_to_camelot("1d") == "8B"      # C major
+    assert keyof_to_camelot("Em") == "9A"
+    assert keyof_to_camelot("C♯m") == "12A"
+    assert keyof_to_camelot("B♭") == "6B"
+    assert _clean_title("Paranoid (Remastered 2009)") == "Paranoid"
+
+    class Resp:
+        def __init__(self, body): self.body = body
+        def raise_for_status(self): pass
+        def json(self): return self.body
+
+    calls = []
+
+    def fake_get(url, params=None, timeout=None):
+        calls.append(url)
+        if "deezer" in url:
+            return Resp({"bpm": 0} if "ZERO" in url else {"bpm": 103.4})
+        return Resp({"search": [
+            {"title": "Master of Puppets", "tempo": "220", "key_of": "Em", "open_key": "2m",
+             "artist": {"name": "Metallica"}}]})
+
+    af = AudioFeatures("k", tmp_path / "cache.json", budget=2)
+    af._s.get = fake_get
+    tracks = [{"isrc": "USX1", "artist": "Metallica", "title": "Master of Puppets (Remastered)"},
+              {"isrc": "ZERO", "artist": "Nobody", "title": "Unknown"}]
+    assert af.enrich(tracks) == 1
+    assert tracks[0]["bpm"] == 103.4 and tracks[0]["camelot"] == "9A"
+    assert "bpm" not in tracks[1]
+    n = len(calls)
+    again = [{"isrc": "USX1", "artist": "Metallica", "title": "Master of Puppets"}]
+    af2 = AudioFeatures("k", tmp_path / "cache.json")   # cache survives restarts
+    af2._s.get = fake_get
+    af2.enrich(again)
+    assert again[0]["camelot"] == "9A" and len(calls) == n
+
+    # scores now use tempo + key
+    cur = {"bpm": 104, "camelot": "9A"}
+    good = vibe.score(cur, {"bpm": 103, "camelot": "9A", "_rank_score": 70})
+    bad = vibe.score(cur, {"bpm": 150, "camelot": "3B", "_rank_score": 100})
+    assert good > bad
+
+
+def test_preview_analysis():
+    import pytest
+    np = pytest.importorskip("numpy")
+    from vibedeck.audio_analysis import analyze_samples, SR
+    rng = np.random.default_rng(0)
+    t = np.arange(30 * SR) / SR
+    y = np.zeros_like(t)
+    beat = 60 / 120
+    for k in range(int(30 / beat)):
+        s, n = int(k * beat * SR), int(0.08 * SR)
+        env = np.exp(-np.arange(n) / (0.015 * SR))
+        y[s:s + n] += (np.sin(2 * np.pi * 60 * np.arange(n) / SR) + 0.5 * rng.standard_normal(n)) * env
+    for f in (220, 261.63, 329.63, 392):       # A minor
+        y += 0.12 * np.sin(2 * np.pi * f * t)
+    r = analyze_samples(y)
+    assert abs(r["bpm"] - 120) < 2 and (r["note"], r["scale"]) == ("A", "MINOR")
+
+
+def test_manual_matching_turns_itself_off():
+    import time
+    from vibedeck.server import Engine, LastFm
+
+    class Tidal:
+        enabled = True
+        def get_track(self, t): return {"isrc": "I" + t}
+        def similar(self, t, limit): return []
+
+    class Bridge:
+        def queue_ids(self): return []
+
+    class Feats:
+        can_estimate = True
+        def __init__(self): self.est = set()
+        def enrich(self, tracks):
+            for t in tracks:
+                if t.get("isrc") == "I2":
+                    t["bpm"] = 120
+                elif t.get("isrc") in self.est:
+                    t["bpm"], t["est"] = 99, True
+        def has_estimate(self, t): return t.get("isrc") in self.est
+        def estimate(self, t): self.est.add(t["isrc"])
+
+    e = Engine(Bridge(), Tidal(), LastFm(""), 8)
+    e.features = Feats()
+    st = lambda i: {"tidal_id": i, "title": "T" + i, "artist": "A", "next": []}
+    e.suggestions(st("1"))
+    assert e.set_match(True)["on"]
+    for _ in range(50):
+        if not e.match_status()["busy"]:
+            break
+        time.sleep(0.02)
+    assert e.suggestions(st("1"))["current"]["est"] is True
+    e.suggestions(st("3"))                 # still unmatched -> stays on
+    assert e.match_status()["on"]
+    e.suggestions(st("2"))                 # databases know it -> off
+    assert not e.match_status()["on"]
+
+
+def test_autodj_always_lets_people_go_first():
+    import time
+    from vibedeck.autodj import AutoDJ
+    from vibedeck.demo import DemoBridge, DemoTidal, TRACKS
+    from vibedeck.server import Engine, LastFm
+
+    b = DemoBridge()
+    eng = Engine(b, DemoTidal(), LastFm(""))
+    dj = AutoDJ(eng, "always")
+    eng.autodj = dj
+    b.pos = 1
+    b.started = time.time() - 5            # song just started: snapshot is taken
+    dj.tick()
+    b.queue.insert(1, "1008")              # someone queues a song during this one
+    dur = TRACKS[b.queue[0]]["duration"]
+    b.started = time.time() - (dur - 10)
+    n = len(b.queue); dj.tick()
+    assert len(b.queue) == n and dj.last is None and dj.skipped_for_people == 1
+
+
+def test_same_song_signature_and_queue_view():
+    from vibedeck.server import _sig
+    from vibedeck.demo import DemoBridge
+    assert _sig("Bebete Vãobora (Remastered)", "Jorge Ben Jor") == _sig("Bebete Vãobora", "Jorge Ben")
+    assert _sig("Song - 2011 Remaster", "A, B") == _sig("song", "A")
+    q = DemoBridge().queue_list()
+    assert q["items"] and q["current"] == 1 and {"n", "title", "artist"} <= set(q["items"][0])
+
+
+def test_seek():
+    from vibedeck.demo import DemoBridge
+    d = DemoBridge()
+    d.control("seek", 90)
+    assert 89 <= d.state()["position"] <= 91
+
+
+def test_auto_matching_needs_no_tap():
+    import time
+    from vibedeck.server import Engine, LastFm
+
+    class Tidal:
+        enabled = True
+        def get_track(self, t): return {"isrc": "I" + t}
+        def similar(self, t, limit): return []
+
+    class Bridge:
+        def queue_ids(self): return []
+
+    class Feats:
+        can_estimate = True
+        def __init__(self): self.est = set()
+        def enrich(self, tracks):
+            for t in tracks:
+                if t.get("isrc") == "I2":
+                    t["bpm"] = 120
+                elif t.get("isrc") in self.est:
+                    t["bpm"], t["est"] = 99, True
+        def has_estimate(self, t): return t.get("isrc") in self.est
+        def estimate(self, t): self.est.add(t["isrc"])
+
+    e = Engine(Bridge(), Tidal(), LastFm(""), 8)
+    e.features = Feats()
+    e.auto_match = True
+    st = lambda i: {"tidal_id": i, "title": "T" + i, "artist": "A", "next": []}
+    assert e.match_status()["on"] and e.match_status()["auto"]
+    e.suggestions(st("1"))                 # unmatched -> estimated without set_match
+    for _ in range(50):
+        if not e.match_status()["busy"]:
+            break
+        time.sleep(0.02)
+    assert e.suggestions(st("1"))["current"]["est"] is True
+    e.suggestions(st("2"))                 # a matched song doesn't switch it off
+    e.suggestions(st("3"))
+    for _ in range(50):
+        if not e.match_status()["busy"]:
+            break
+        time.sleep(0.02)
+    assert e.suggestions(st("3"))["current"]["est"] is True
+
+
+def test_lyrics_lookup_and_cache(tmp_path):
+    from vibedeck.lyrics import Lyrics
+
+    class R:
+        def __init__(self, code, body=None, headers=None):
+            self.status_code, self._b, self.headers = code, body, headers or {}
+        def json(self): return self._b
+        def raise_for_status(self):
+            if self.status_code >= 400: raise RuntimeError(self.status_code)
+
+    class S:
+        def __init__(self, script): self.script, self.calls, self.headers = script, [], {}
+        def get(self, url, params=None, timeout=None):
+            self.calls.append((url.rsplit("/", 1)[-1], dict(params or {})))
+            return self.script(url, params or {})
+
+    # exact /get misses (album differs), search finds the right duration with synced lyrics
+    def script(url, p):
+        if url.endswith("/get"):
+            return R(404)
+        return R(200, [{"trackName": "Bebete Vãobora", "artistName": "Jorge Ben", "duration": 300,
+                        "syncedLyrics": "[00:01.00] far"},
+                       {"trackName": "Bebete Vãobora (Remastered)", "artistName": "Jorge Ben Jor", "duration": 181,
+                        "syncedLyrics": "[00:05.00] uno\n[00:09.50] dos"}])
+    s = S(script)
+    ly = Lyrics(tmp_path / "ly.json", session=s)
+    assert "VibeDeck-Rebel/" in s.headers["User-Agent"]
+    out = ly.get("Bebete Vãobora (Remastered)", "Jorge Ben Jor", "Ao Vivo", 180)
+    assert out["status"] == "synced" and out["lines"] == [[5.0, "uno"], [9.5, "dos"]]
+    n = len(s.calls)
+    assert ly.get("Bebete Vãobora (Remastered)", "Jorge Ben Jor", "Ao Vivo", 180)["status"] == "synced"
+    assert len(s.calls) == n                       # served from the cache
+    assert (tmp_path / "ly.json").exists()
+
+    # rate limited: error, not cached, and we back off
+    s2 = S(lambda url, p: R(429, headers={"Retry-After": "30"}))
+    ly2 = Lyrics(None, session=s2)
+    assert ly2.get("X", "Y", "", 200)["status"] == "error"
+    calls = len(s2.calls)
+    assert ly2.get("X", "Y", "", 200)["status"] == "error" and len(s2.calls) == calls
+
+    # plain lyrics only
+    s3 = S(lambda url, p: R(200, {"plainLyrics": "a\nb", "syncedLyrics": None}) if url.endswith("/get") else R(200, []))
+    out = Lyrics(None, session=s3).get("Song", "Band", "", 100)
+    assert out["status"] == "plain" and out["plain"] == "a\nb"
+
+
+def test_genres_deezer_plus_musicbrainz(tmp_path, monkeypatch):
+    from vibedeck import genres as G
+
+    class R:
+        def __init__(self, code, body=None): self.status_code, self._b = code, body
+        def json(self): return self._b
+        def raise_for_status(self):
+            if self.status_code >= 400: raise RuntimeError(self.status_code)
+
+    class S:
+        def __init__(self, routes): self.routes, self.calls, self.headers = routes, [], {}
+        def get(self, url, params=None, timeout=None):
+            self.calls.append(url)
+            for frag, resp in self.routes:
+                if frag in url:
+                    return resp
+            return R(404)
+
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)   # don't really wait between MusicBrainz calls
+    # recording has no genres -> artist genres; the main genre isn't repeated as a sub-genre
+    s = S([("/track/isrc:", R(200, {"album": {"id": 7}})),
+           ("/album/7", R(200, {"genres": {"data": [{"name": "Rock"}]}})),
+           ("/isrc/", R(200, {"recordings": [{"genres": [], "artist-credit": [{"artist": {"id": "A1"}}]}]})),
+           ("/artist/A1", R(200, {"genres": [{"name": "rock", "count": 9}, {"name": "hard rock", "count": 7},
+                                            {"name": "glam metal", "count": 4}, {"name": "blues rock", "count": 1}]}))])
+    g = G.Genres(tmp_path / "g.json", session=s)
+    assert "VibeDeck-Rebel/" in s.headers["User-Agent"]
+    out = g.get("USGF18700001", "Sweet Child O' Mine", "Guns N' Roses")
+    assert out["main"] == "Rock" and out["subs"] == ["Hard rock", "Glam metal"] and out["from"] == "artist"
+    n = len(s.calls)
+    assert g.get("USGF18700001", "x", "y")["subs"] == ["Hard rock", "Glam metal"] and len(s.calls) == n
+
+    # recording genres win over the artist's
+    s2 = S([("/track/isrc:", R(200, {"album": {"id": 8}})),
+            ("/album/8", R(200, {"genres": {"data": [{"name": "Latin Music"}]}})),
+            ("/isrc/", R(200, {"recordings": [{"genres": [{"name": "salsa", "count": 3}, {"name": "salsa dura", "count": 2}],
+                                               "artist-credit": [{"artist": {"id": "B"}}]}]}))])
+    out = G.Genres(None, session=s2).get("CO123", "Song", "Band")
+    assert out == {"main": "Latin Music", "subs": ["Salsa", "Salsa dura"], "from": "recording", "at": out["at"], "v": 2}
+
+    # MusicBrainz busy: keep the Deezer genre, don't cache, flag partial
+    s3 = S([("/track/isrc:", R(200, {"album": {"id": 9}})), ("/album/9", R(200, {"genres": {"data": [{"name": "Pop"}]}})),
+            ("musicbrainz", R(503))])
+    out = G.Genres(None, session=s3).get("X1", "S", "A")
+    assert out["main"] == "Pop" and out["partial"]
+
+
+def test_genre_full_names(monkeypatch):
+    from vibedeck import genres as G
+    from vibedeck.genres import Genres
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+
+    class R:
+        def __init__(self, code, body=None): self.status_code, self._b = code, body
+        def json(self): return self._b
+        def raise_for_status(self): pass
+
+    class S:
+        headers = {}
+        def __init__(self): self.params = []
+        def get(self, url, params=None, timeout=None):
+            self.params.append(dict(params or {}))
+            if "/track/isrc:" in url: return R(200, {"album": {"id": 1}})
+            if "/album/1" in url: return R(200, {"genres": {"data": [{"name": "Alternativo"}]}})
+            if "/isrc/" in url: return R(200, {"recordings": [{"genres": [], "artist-credit": [{"artist": {"id": "FF"}}]}]})
+            if "/artist/FF" in url: return R(200, {"genres": [{"name": "alternative rock", "count": 20},
+                                                              {"name": "post-grunge", "count": 12}, {"name": "hard rock", "count": 8}]})
+            return R(404)
+    s = S()
+    out = Genres(None, session=s).get("USRW30700007", "The Pretender", "Foo Fighters")
+    assert out["main"] == "Rock alternativo"                 # never the cut-down "Alternativo"
+    assert out["subs"] == ["Post-grunge", "Hard rock"]       # "alternative rock" isn't repeated
+    assert any(p.get("inc") == "artists genres" for p in s.params)
+
+
+def test_genre_family_overrides_wrong_album_genre(monkeypatch):
+    from vibedeck import genres as G
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+
+    class R:
+        def __init__(self, code, body=None): self.status_code, self._b = code, body
+        def json(self): return self._b
+        def raise_for_status(self): pass
+
+    class S:
+        headers = {}
+        def get(self, url, params=None, timeout=None):
+            if "/track/isrc:" in url: return R(200, {"album": {"id": 2}})
+            if "/album/2" in url: return R(200, {"genres": {"data": [{"name": "Pop"}]}})
+            if "/isrc/" in url: return R(200, {"recordings": [{"genres": [], "artist-credit": [{"artist": {"id": "TDG"}}]}]})
+            if "/artist/TDG" in url: return R(200, {"genres": [{"name": "alternative metal", "count": 9}, {"name": "post-grunge", "count": 8},
+                                                               {"name": "hard rock", "count": 7}, {"name": "nu metal", "count": 3}]})
+            return R(404)
+    out = G.Genres(None, session=S()).get("CAX1", "I Hate Everything About You", "Three Days Grace")
+    assert out["main"] in ("Metal", "Rock") and out["main"] != "Pop"
+    assert out["subs"][:2] == ["Alternative metal", "Post-grunge"]
+
+
+def test_genre_backup_when_musicbrainz_busy(monkeypatch):
+    from vibedeck import genres as G
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+
+    class R:
+        def __init__(self, code, body=None): self.status_code, self._b = code, body
+        def json(self): return self._b
+        def raise_for_status(self): pass
+
+    class S:
+        headers = {}
+        calls = []
+        def get(self, url, params=None, timeout=None):
+            self.calls.append(url)
+            if "/track/isrc:" in url: return R(200, {"album": {"id": 3}})
+            if "/album/3" in url: return R(200, {"genres": {"data": [{"name": "Pop"}]}})
+            if "musicbrainz" in url: return R(503)
+            if "getsong" in url: return R(200, {"search": [{"title": "Hotel California",
+                                                         "artist": {"name": "Eagles", "genres": ["country", "pop", "rock"]}}]})
+            return R(404)
+    s = S()
+    g = G.Genres(None, session=s, gsb_key="k")
+    out = g.get("USX1", "Hotel California (2013 Remaster)", "Eagles")
+    assert out["main"] == "Rock" and out["subs"] == ["Country"] and out["from"] == "gsb"
+    mb_before = sum("musicbrainz" in u for u in s.calls)
+    g.get("USX2", "Take It Easy", "Eagles")      # MB is resting: not asked again
+    assert sum("musicbrainz" in u for u in s.calls) == mb_before
+
+
+def test_bpm_prefers_getsongbpm_over_doubled_deezer(monkeypatch):
+    from vibedeck.audio_features import AudioFeatures
+    f = AudioFeatures("k", None)
+    monkeypatch.setattr(f, "deezer_bpm", lambda isrc: 175.2)
+    monkeypatch.setattr(f, "getsongbpm", lambda a, t: {"bpm": 92.0, "camelot": "5B"})
+    out = f.lookup({"isrc": "GBAYE9200070", "artist": "Radiohead", "title": "Creep"})
+    assert out["bpm"] == 92.0 and out["camelot"] == "5B" and out["v"] == 4
+    f._cache["isrc:OLD"] = {"bpm": 175.2, "camelot": None, "t": 1}
+    assert f._cached("isrc:OLD") is None          # old doubled value is asked again
+
+
+def test_tempo_estimate_keeps_one_octave():
+    import numpy as np
+    from vibedeck.audio_analysis import analyze_samples, SR
+    rng = np.random.default_rng(1)
+    for bpm in (84, 92, 128):
+        y = np.zeros(SR * 30); beat = 60 / bpm; t = 0.0; i = 0
+        L = int(0.08 * SR); env = np.exp(-np.arange(L) / (0.02 * SR))
+        while t < 29.5:
+            n = int(t * SR)
+            y[n:n + L] += np.sin(2 * np.pi * 60 * np.arange(L) / SR) * env * (1 if i % 2 == 0 else 0.3)
+            if i % 2: y[n:n + L] += rng.standard_normal(L) * env * 0.8
+            t += beat; i += 1
+        y += 0.05 * rng.standard_normal(y.size)
+        assert abs(analyze_samples(y)["bpm"] - bpm) < 1.5
+
+
+# ---------------------------------------------------------------- Rebel Edition
+def _pear_queue():
+    def row(vid, title, artist, length, selected=False):
+        return {"playlistPanelVideoRenderer": {
+            "videoId": vid, "selected": selected,
+            "title": {"runs": [{"text": title}]},
+            "shortBylineText": {"runs": [{"text": artist}]},
+            "lengthText": {"runs": [{"text": length}]},
+            "thumbnail": {"thumbnails": [{"url": "https://i/x=w60-h60", "width": 60}]}}}
+    return {"items": [row("AAAAAAAAAAA", "Creep", "Radiohead", "3:58", True),
+                      {"automixPreviewVideoRenderer": {}},
+                      row("BBBBBBBBBBB", "Karma Police", "Radiohead", "4:24"),
+                      {"playlistPanelVideoWrapperRenderer": {"primaryRenderer":
+                          row("CCCCCCCCCCC", "No Surprises", "Radiohead", "3:49")}}]}
+
+
+class FakePear:
+    """Pear Desktop's API Server, just enough of it."""
+    def __init__(self, need_auth=True):
+        self.calls, self.need_auth, self.token = [], need_auth, "tok"
+        self.q = _pear_queue()
+
+    class R:
+        def __init__(self, code, body=None):
+            self.status_code, self._b = code, body
+            self.content = b"" if body is None else b"x"
+        def json(self): return self._b
+        def raise_for_status(self):
+            if self.status_code >= 400: raise RuntimeError(self.status_code)
+
+    def post(self, url, timeout=None):
+        self.calls.append(("AUTH", url))
+        return self.R(200, {"accessToken": self.token})
+
+    def request(self, method, url, json=None, headers=None, timeout=None):
+        path = url.split("/api/v1", 1)[1]
+        if self.need_auth and (headers or {}).get("Authorization") != "Bearer tok":
+            return self.R(401, {})
+        self.calls.append((method, path, json))
+        if (method, path) == ("GET", "/song"):
+            return self.R(200, {"title": "Creep", "artist": "Radiohead", "album": "Pablo Honey",
+                                "videoId": "AAAAAAAAAAA", "isPaused": False, "songDuration": 238,
+                                "elapsedSeconds": 200, "imageSrc": "https://img"})
+        if (method, path) == ("GET", "/queue"):
+            return self.R(200, self.q)
+        if (method, path) == ("GET", "/volume"):
+            return self.R(200, {"state": 40, "isMuted": False})
+        if (method, path) == ("POST", "/queue"):
+            items = self.q["items"]
+            new = _pear_queue()["items"][2]
+            new = {"playlistPanelVideoRenderer": dict(new["playlistPanelVideoRenderer"], videoId=json["videoId"],
+                                                       title={"runs": [{"text": "New"}]})}
+            items.insert(1 if json["insertPosition"] == "INSERT_AFTER_CURRENT_VIDEO" else len(items), new)
+            return self.R(204)
+        return self.R(204)
+
+
+def test_pear_bridge_state_queue_and_auth(tmp_path):
+    from vibedeck.pear_bridge import PearBridge, parse_queue
+    items, cur = parse_queue(_pear_queue())
+    assert [i["id"] for i in items] == ["AAAAAAAAAAA", "BBBBBBBBBBB", "CCCCCCCCCCC"] and cur == 1
+    assert items[1]["duration"] == 264 and items[1]["artist"] == "Radiohead"
+
+    fake = FakePear()
+    br = PearBridge("127.0.0.1", 26538, token_file=tmp_path / "pear.json", session=fake)
+    import pytest, time as _t
+    with pytest.raises(RuntimeError):       # first call: Pear asks for permission, deck doesn't freeze
+        br.state()
+    for _ in range(50):
+        if br._token: break
+        _t.sleep(0.02)
+    st = br.state()
+    assert st["tidal_id"] == "AAAAAAAAAAA" and st["state"] == "PLAYING" and st["queue_pos"] == 1
+    assert [n["title"] for n in st["next"]] == ["Karma Police", "No Surprises"] and st["volume"] == 40
+    assert sum(c[0] == "AUTH" for c in fake.calls) == 1            # asked Pear once
+    br2 = PearBridge("127.0.0.1", 26538, token_file=tmp_path / "pear.json", session=fake)
+    br2.state()
+    assert sum(c[0] == "AUTH" for c in fake.calls) == 1            # token kept on disk
+
+    res = br.enqueue_tidal("DDDDDDDDDDD", "next")
+    assert ("POST", "/queue", {"videoId": "DDDDDDDDDDD", "insertPosition": "INSERT_AFTER_CURRENT_VIDEO"}) in fake.calls
+    assert res["position"] == 2 and res["ahead"] == 0 and res["eta"] == 38
+    br.enqueue_tidal("EEEEEEEEEEE", "end")
+    assert br.upcoming_ids()[-1] == "EEEEEEEEEEE"
+    br.control("seek", 61.7)
+    assert ("POST", "/seek-to", {"seconds": 61}) in fake.calls
+    import pytest
+    with pytest.raises(ValueError):
+        br.enqueue_tidal("not-an-id", "next")
+
+
+def test_ytmusic_radio_as_suggestions():
+    from vibedeck.ytmusic_client import YTMusicClient, _secs
+
+    class FakeYT:
+        n = 0
+        def get_watch_playlist(self, videoId, limit, radio):
+            self.n += 1
+            mk = lambda v, t, a, l: {"videoId": v, "title": t, "length": l, "videoType": "MUSIC_VIDEO_TYPE_ATV",
+                                     "artists": [{"name": a}], "album": {"name": "Alb"},
+                                     "thumbnail": [{"url": "https://lh3/x=w60-h60", "width": 60},
+                                                   {"url": "https://lh3/x=w120-h120", "width": 120}]}
+            return {"tracks": [mk(videoId, "Creep", "Radiohead", "3:58"),
+                               mk("BBBBBBBBBBB", "Karma Police", "Radiohead", "4:24"),
+                               mk("CCCCCCCCCCC", "Black", "Pearl Jam", "5:43")]}
+        def search(self, q, filter, limit):
+            return [{"videoId": "ZZZZZZZZZZZ", "title": "Found", "artists": [{"name": "X"}], "length": "1:00:01"}]
+
+    yt = FakeYT()
+    c = YTMusicClient(ytmusic=yt)
+    sim = c.similar("AAAAAAAAAAA", limit=5)
+    assert [t["id"] for t in sim] == ["BBBBBBBBBBB", "CCCCCCCCCCC"]
+    assert sim[0]["cover"].endswith("=w544-h544") and sim[0]["duration"] == 264 and sim[0]["source"] == "ytmusic"
+    assert c.get_track("AAAAAAAAAAA")["title"] == "Creep" and yt.n == 1     # cached
+    assert c.search_track("X", "Found")["duration"] == 3601 and _secs("bad") is None
+    assert c.search_track("X", "Found")["cover"] == "https://i.ytimg.com/vi/ZZZZZZZZZZZ/hqdefault.jpg"   # no thumbnail
+
+
+def test_engine_uses_ytmusic_catalog():
+    from vibedeck.server import Engine, LastFm
+
+    class Cat:
+        source, enabled = "ytmusic", True
+        def get_track(self, i): return {"id": i, "title": "Creep", "artist": "Radiohead"}
+        def similar(self, i, limit): return [{"id": "BBBBBBBBBBB", "title": "Karma Police", "artist": "Radiohead"}]
+
+    class Br:
+        def queue_ids(self): return set()
+
+    e = Engine(Br(), Cat(), LastFm(""), 8)
+    res = e.suggestions({"tidal_id": "AAAAAAAAAAA", "title": "Creep", "artist": "Radiohead"})
+    assert res["source"] == "ytmusic" and res["items"][0]["id"] == "BBBBBBBBBBB"
+
+
+def test_pear_clock_and_volume_when_pear_goes_quiet(tmp_path, monkeypatch):
+    from vibedeck import pear_bridge as PB
+    now = [1000.0]
+    monkeypatch.setattr(PB.time, "time", lambda: now[0])
+    fake = FakePear(need_auth=False)
+    song = {"title": "Folsom Prison Blues", "artist": "Johnny Cash", "videoId": "AAAAAAAAAAA",
+            "isPaused": False, "songDuration": 165, "elapsedSeconds": 1}
+    real = fake.request
+    vol = {"state": 0}
+    def req(method, url, json=None, headers=None, timeout=None):
+        if url.endswith("/song"): return FakePear.R(200, dict(song))
+        if url.endswith("/volume") and method == "GET": return FakePear.R(200, dict(vol))
+        return real(method, url, json, headers, timeout)
+    fake.request = req
+    br = PB.PearBridge(session=fake, token_file=tmp_path / "t.json")
+    assert br.state()["position"] == 1
+    now[0] += 30                                 # Pear keeps saying 1 s: VibeDeck counts on its own
+    assert br.state()["position"] == 31
+    song["isPaused"] = True                      # paused (the deck polls every second): the clock stops
+    assert br.state()["position"] == 31
+    now[0] += 10
+    assert br.state()["position"] == 31
+    song["isPaused"] = False; song["elapsedSeconds"] = 50   # Pear reports again: trust it
+    assert br.state()["position"] == 50
+    br.control("seek", 100); now[0] += 5
+    assert br.state()["position"] == 105
+    now[0] += 500
+    assert br.state()["position"] == 165         # never past the end
+    br.control("volume", 60)                     # Pear still says 0
+    assert br.state()["volume"] == 60
+    vol["state"] = 25                            # changed in Pear itself
+    assert br.state()["volume"] == 25
+
+
+def test_volume_through_windows_mixer(tmp_path):
+    from vibedeck import win_volume
+    from vibedeck.pear_bridge import PearBridge
+
+    class Vol:
+        def __init__(self): self.v = 0.3
+        def GetMasterVolume(self): return self.v
+        def SetMasterVolume(self, v, ctx): self.v = v
+
+    class Proc:
+        def __init__(self, n): self.n = n
+        def name(self): return self.n
+
+    pear, other = Vol(), Vol()
+    sessions = [type("S", (), {"Process": Proc("YouTube Music.exe"), "SimpleAudioVolume": pear})(),
+                type("S", (), {"Process": Proc("chrome.exe"), "SimpleAudioVolume": other})()]
+    U = type("U", (), {"GetAllSessions": staticmethod(lambda: sessions)})
+    assert win_volume.get(U) == 30
+    assert win_volume.set(80, U) and pear.v == 0.8 and other.v == 0.3     # only Pear's slider
+
+    class Mixer:
+        get = staticmethod(lambda: win_volume.get(U))
+        set = staticmethod(lambda v: win_volume.set(v, U))
+    fake = FakePear(need_auth=False)
+    br = PearBridge(session=fake, token_file=tmp_path / "t.json", mixer=Mixer)
+    br.control("volume", 45)
+    assert pear.v == 0.45 and not any(c[1] == "/volume" for c in fake.calls if c[0] == "POST")
+    assert br.state()["volume"] == 45
+
+
+def test_deezer_quota_is_paced_and_not_remembered(monkeypatch):
+    from vibedeck import deezer_rate
+    from vibedeck.audio_features import AudioFeatures
+    monkeypatch.setattr(deezer_rate, "GAP", 0)
+    monkeypatch.setattr(deezer_rate.time, "sleep", lambda s: None)
+    deezer_rate._next[0] = 0
+
+    class R:
+        def __init__(self, b): self.b = b
+        def raise_for_status(self): pass
+        def json(self): return self.b
+
+    calls = []
+    class S:
+        def get(self, url, params=None, timeout=None):
+            calls.append(url)
+            return R({"error": {"code": 4, "message": "Quota limit exceeded"}})
+    f = AudioFeatures("", None)
+    f._s = S()
+    t = {"artist": "The Stanley Brothers", "title": "Mountain Dew"}
+    key = f._key(t)
+    f._fetch(key, t)
+    assert key not in f._cache and len(calls) == 2          # retried once, then not remembered as a miss
+    f._cache[key] = {"bpm": None, "camelot": None, "t": __import__("time").time(), "v": 2}
+    assert f._cached(key) is None                          # old misses get another chance
+    deezer_rate._next[0] = 0
+
+
+def test_deezer_find_falls_back_to_plain_search(monkeypatch):
+    from vibedeck import deezer_rate
+    from vibedeck.audio_features import AudioFeatures
+    monkeypatch.setattr(deezer_rate, "GAP", 0)
+
+    class R:
+        def __init__(self, b): self.b = b
+        def raise_for_status(self): pass
+        def json(self): return self.b
+
+    class S:
+        def get(self, url, params=None, timeout=None):
+            q = (params or {}).get("q", "")
+            if "/search" in url and q.startswith("artist:"):
+                return R({"data": [], "total": 0})          # Deezer's strict search misses them
+            if "/search" in url:
+                return R({"data": [{"id": 9, "title": "Mountain Dew (Remastered)", "preview": "https://p/x.mp3",
+                                    "artist": {"name": "The Stanley Brothers"}},
+                                   {"id": 8, "title": "Other", "artist": {"name": "Nope"}}]})
+            if url.endswith("/track/9"):
+                return R({"bpm": 128.5})
+            return R({})
+    f = AudioFeatures("", None)
+    f._s = S()
+    assert f.deezer_match("The Stanley Brothers", "Mountain Dew") == 128.5
+    assert f.deezer_preview({"artist": "The Stanley Brothers", "title": "Mountain Dew"}) == "https://p/x.mp3"
+    assert f.deezer_find("The Stanley Brothers", "Rank Stranger") is None   # wrong title: no match
+
+
+def test_bpm_range_setting(tmp_path):
+    from vibedeck import server as S
+    class E:
+        cfg, demo, auto_match, cfg_path = {}, True, True, str(tmp_path / "c.json")
+        def apply_config(self, cfg): self.cfg = cfg
+    e = E()
+    assert S.public_config(e)["bpm_range"] == S.BPM_RANGE_DEFAULT
+    assert S.save_config(e, {"bpm_range": "90-180"})["bpm_range"] == "90-180"
+    assert S.save_config(e, {"bpm_range": "1-2; rm"})["bpm_range"] == "90-180"   # unknown values ignored
+
+
+def test_old_failed_estimate_is_listened_again():
+    import time as _t
+    from vibedeck.audio_features import AudioFeatures
+    f = AudioFeatures("", None)
+    t = {"artist": "Johnny Horsepower", "title": "Ghost Riders"}
+    key = f._key(t)
+    f._cache["est:" + key] = {"bpm": None, "camelot": None, "t": _t.time(), "v": 2}   # failed before the fixes
+    assert not f.has_estimate(t)
+    f._cache["est:" + key] = {"bpm": None, "camelot": None, "t": _t.time(), "v": 4}   # a fresh real miss
+    assert f.has_estimate(t)
+    f._cache["est:" + key] = {"bpm": 120.0, "camelot": "8A", "t": 0, "v": 2}
+    assert f.has_estimate(t)

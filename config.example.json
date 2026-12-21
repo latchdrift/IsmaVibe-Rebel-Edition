@@ -1,0 +1,12 @@
+{
+  "pear_host": "127.0.0.1",
+  "pear_port": 26538,
+  "language": "es",
+  "getsongbpm_api_key": "",
+  "lastfm_api_key": "",
+  "suggestions": 8,
+  "autodj": "always",
+  "autodj_lead_seconds": 25,
+  "host": "0.0.0.0",
+  "port": 5000
+}

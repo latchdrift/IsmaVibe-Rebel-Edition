@@ -1,0 +1,116 @@
+# VibeDeck Rebel Edition for YM
+
+```
+        |       |
+    |   |   |   |       |
+    |   | | |   |   |   |
+  | | | | | | | | | | | |
+ =========================
+          REBEL
+```
+
+> **Why "Rebel".** YouTube Music has never offered a public API. There is no official way for an independent developer to read what's playing, add a song to your queue, or build anything on top of the music you already pay for. Spotify used to leave that door open, and then closed it: first the recommendations and audio analysis for new apps, then full access only for companies with a quarter of a million monthly users, and finally a cap of five people for any independent developer.
+>
+> The community didn't wait for permission. [Pear Desktop](https://github.com/pear-devs/pear-desktop) is the free, open-source YouTube Music app they built, with a local API that lets other apps read the song and edit the queue. VibeDeck Rebel Edition walks through that door. Same deck, same vibe engine, no permission asked, because none was ever offered.
+>
+> **Por qué "Rebel".** YouTube Music nunca ha ofrecido una API pública. No hay forma oficial de que un desarrollador independiente lea qué está sonando, agregue una canción a tu cola o construya algo sobre la música que ya pagas. Spotify sí dejaba esa puerta abierta, y la fue cerrando: primero quitó las recomendaciones y el análisis de audio a las apps nuevas, después dejó el acceso completo solo para empresas con un cuarto de millón de usuarios al mes, y al final limitó a cinco personas cualquier app de un desarrollador independiente.
+>
+> La comunidad no esperó permiso. [Pear Desktop](https://github.com/pear-devs/pear-desktop) es la app de YouTube Music libre y de código abierto que construyeron, con una API local que deja a otras apps leer la canción y editar la cola. VibeDeck Rebel Edition entra por esa puerta. La misma consola, el mismo motor de vibra, sin pedir permiso, porque nunca lo ofrecieron.
+
+**The VibeDeck console for people who listen on YouTube Music.** A DJ-style "now playing" deck with next-song suggestions that follow the vibe of what's playing, a real Auto-DJ, lyrics, genres, BPM and key. The music plays in Pear Desktop on your PC and comes out of whatever speaker that PC uses: Bluetooth, cable, a soundbar. You drive it from any browser on your home network: a tablet, a phone, a TV or the PC itself.
+
+*[Español abajo](#español)*
+
+Have Sonos speakers and TIDAL? Use the original: [VibeDeck for Sonos](https://github.com/latchdrift/Sonos-VibeDeck).
+
+---
+
+## What it does
+
+- Shows what's playing in YouTube Music: cover, title, artist, a progress bar you can drag, controls and volume.
+- Suggests what comes next from the song's YouTube Music radio, and gives each one a **vibe** score from 0 to 100 that mixes **BPM** (half and double time count), **key** on the Camelot wheel DJs use, and YouTube Music's own ranking. BPM comes from Deezer and GetSongBPM, key from [GetSongBPM](https://getsongbpm.com) (free key). When no database knows a song, **manual matching** listens to its 30-second preview and estimates them.
+- The closer to the center record, the better the vibe. Energy filter: **All**, **Keep ⇔**, **Up ⇧**, **Down ⇩**.
+- **Play next**, **Play now** and **Add to end**, with the spot your song landed in and when it plays.
+- **Auto-DJ**: *Always* (default) puts the best match right after each song, unless someone already queued something during it: people go first. *Off* only suggests. (*End of queue* rarely triggers here, because YouTube Music keeps filling its own queue.)
+- **Genre and sub-genres**, **lyrics mode** (karaoke-style, from [LRCLIB](https://lrclib.net)), **night mode**, quick guide, TV remote navigation, full and lite visuals per device.
+
+## How it works
+
+```
+ Pear Desktop (YouTube Music)  ◄── local API ──►  VibeDeck server  ◄── browser ──►  tablet / phone / TV
+         │                                              │
+     speaker                          YouTube Music radio · Deezer · GetSongBPM
+                                        MusicBrainz · LRCLIB
+```
+
+VibeDeck never plays or downloads YouTube audio. It only tells Pear Desktop what to queue, the same way you would by clicking.
+
+## Quick start (Windows)
+
+1. Install Pear Desktop: `winget install pear-devs.pear-desktop`. Sign in to YouTube Music in it.
+2. In Pear: **Plugins → API Server → on**.
+3. Install [Python 3.11+](https://www.python.org/downloads/), download this repo and run `scripts\start-windows.bat`.
+4. Pear asks whether to allow VibeDeck: press **Allow** (once).
+5. Open the "From the tablet" address on your tablet, phone or TV browser.
+
+Try it without anything installed: `python -m vibedeck --demo`.
+
+## Config (`config.json`)
+
+| Key | What |
+|---|---|
+| `pear_host`, `pear_port` | Where Pear Desktop runs (default `127.0.0.1`, `26538`) |
+| `getsongbpm_api_key` | Free key for musical key (recommended) |
+| `lastfm_api_key` | Optional fallback for suggestions |
+| `autodj` | `always` (default), `end` or `off` |
+
+Everything can also be set from the console's settings page. The Pear access token is kept in `vibedeck-pear.json`, next to `config.json`. Neither file is ever uploaded.
+
+## Performance
+
+Light on the console: small local requests to Pear and a few lookups per song, all cached. Pear Desktop itself is a full browser running YouTube Music, so the PC does the heavy lifting.
+
+## Honest notes
+
+- Pear Desktop and ytmusicapi are community projects, not official. If Google changes YouTube Music, they may break until the community fixes them.
+- Pear has plugins (ad blocking, downloads) that go against YouTube's terms. VibeDeck doesn't need or use any of them.
+- YouTube, YouTube Music and Google are trademarks of Google LLC. This project is not affiliated with or endorsed by Google.
+
+## Credits
+
+- Player and queue: [Pear Desktop](https://github.com/pear-devs/pear-desktop) (MIT).
+- Suggestions: YouTube Music radio, through [ytmusicapi](https://github.com/sigma67/ytmusicapi) (MIT).
+- BPM and key: [GetSongBPM](https://getsongbpm.com) and [Deezer](https://www.deezer.com).
+- Genres: [Deezer](https://www.deezer.com), [MusicBrainz](https://musicbrainz.org) and GetSongBPM.
+- Lyrics: [LRCLIB](https://lrclib.net). Lyrics belong to their authors and publishers.
+
+Special thanks to [SERRAFON](https://github.com/SERRAFON), who first pointed me to Pear Desktop. That tip is the reason this edition exists.
+
+Idea, design and decisions by latchdrift, with AI as a coding copilot.
+
+## License
+
+**GPL-3.0-or-later** © 2026 latchdrift — see [LICENSE](LICENSE).
+
+---
+
+## Español
+
+**La consola VibeDeck para quienes escuchan en YouTube Music.** Una consola tipo DJ que muestra lo que suena y te sugiere las siguientes según la vibra, con Auto-DJ de verdad, letras, géneros, BPM y tonalidad. La música suena en Pear Desktop en tu PC y sale por el parlante que use ese PC: Bluetooth, cable, barra de sonido. La manejas desde cualquier navegador de tu casa: tablet, celular, TV o el mismo PC.
+
+¿Tienes Sonos y TIDAL? Usa la original: [VibeDeck for Sonos](https://github.com/latchdrift/Sonos-VibeDeck).
+
+**Cómo arrancar (Windows)**
+1. Instala Pear Desktop: `winget install pear-devs.pear-desktop`, y entra con tu cuenta de YouTube Music.
+2. En Pear: **Plugins → API Server → activado**.
+3. Instala [Python 3.11+](https://www.python.org/downloads/), baja este repo y corre `scripts\start-windows.bat`.
+4. Pear te pregunta si permites a VibeDeck: dale **Permitir** (una sola vez).
+5. Abre la dirección "From the tablet" en el navegador de tu tablet, celular o TV.
+
+**Qué hace:** lo mismo que VibeDeck para Sonos. Sugerencias desde la radio de YouTube Music con puntaje de vibra, cola con *Poner después de esta*, *Sonar ya* y *Al final*, Auto-DJ (*Siempre* por defecto, respetando lo que encole la gente), género y subgéneros, modo letra, modo noche, guía rápida y manejo con el control del TV.
+
+**Notas honestas:** Pear Desktop y ytmusicapi son proyectos de la comunidad, no oficiales, y se pueden romper si Google cambia algo. VibeDeck nunca reproduce ni descarga audio de YouTube: solo le dice a Pear qué encolar. YouTube y YouTube Music son marcas de Google LLC; este proyecto no tiene relación con Google.
+
+Gracias especiales a [SERRAFON](https://github.com/SERRAFON), que me dio la primera pista de Pear Desktop. Gracias a esa pista existe esta edición.
+
+Idea, diseño y decisiones de latchdrift, con la IA como copiloto de programación.

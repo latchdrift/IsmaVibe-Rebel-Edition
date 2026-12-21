@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<link rel="icon" href="/static/icon.svg">
+<title>VibeDeck · Configuración</title>
+<style>
+:root{--bg:#0b0b10;--panel:rgba(22,22,30,.9);--line:rgba(255,255,255,.09);--txt:#f4f4f7;--mut:#9a9aab;--acc:#ff3d7f;--acc2:#7c5cff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#2a1430,#0b0b10 60%);color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:24px;margin:8px 0 4px}
+h1 b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 4px}
+.card p{color:var(--mut);font-size:14px;margin:0 0 12px;line-height:1.45}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=password]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);color:var(--txt);font:inherit;font-size:16px}
+input:focus{outline:2px solid var(--acc2);outline-offset:1px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:rgba(255,255,255,.15);border-radius:30px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.switch input:checked+.slider:before{transform:translateX(22px)}
+ol{color:var(--mut);font-size:14px;padding-left:20px;line-height:1.6;margin:0}
+a{color:#c9b8ff}
+.btns{display:flex;gap:10px;margin-top:6px}
+button{flex:1;padding:15px;border-radius:14px;border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.pri{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.sec{background:rgba(255,255,255,.08);color:var(--txt)}
+#msg{margin-top:12px;font-size:14px;color:var(--mut);min-height:20px}
+.dim{opacity:.45;pointer-events:none}
+.fx{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.fx label{flex:1;min-width:110px}
+.fx input{position:absolute;opacity:0}
+.fx span{display:block;text-align:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-weight:600}
+.fx input:checked+span{background:linear-gradient(90deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+.fx input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.fxnow{font-size:13px!important}
+.kb :focus{outline:3px solid #fff;outline-offset:3px}
+.kb .switch input:focus+.slider{outline:3px solid #fff;outline-offset:3px}
+.kb input[type=radio]:focus+span{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Vibe<b>Deck</b> · Configuración</h1>
+  <p class="sub">Se guarda solo en este dispositivo.</p>
+
+  <div class="card">
+    <div class="toggle">
+      <div><h2>Modo demo</h2><p style="margin:0">Pruébalo sin parlantes ni cuentas, con música de mentiras.</p></div>
+      <label class="switch"><input type="checkbox" id="demo"><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Efectos visuales en esta pantalla</h2>
+    <p>Completo: fondo con la carátula difuminada y todos los discos girando. Liviano: igual de bonito pero más simple, para TVs y equipos con poca potencia. En automático VibeDeck elige solo.</p>
+    <div class="fx" id="fx">
+      <label><input type="radio" name="fx" value="auto"><span>Automático</span></label>
+      <label><input type="radio" name="fx" value="full"><span>Completo</span></label>
+      <label><input type="radio" name="fx" value="lite"><span>Liviano</span></label>
+    </div>
+    <p class="fxnow" id="fxnow"></p>
+    <button class="sec" id="fxagain" type="button" style="width:100%;padding:11px;font-size:14px">Volver a medir este equipo</button>
+  </div>
+
+  <div id="real">
+    <div class="card">
+      <h2>Pear Desktop (YouTube Music)</h2>
+      <p>VibeDeck Rebel Edition maneja YouTube Music a través de <a href="https://github.com/pear-devs/pear-desktop" target="_blank" rel="noopener">Pear Desktop</a>, la app libre que la comunidad construyó porque YouTube Music no ofrece una API.</p>
+      <ol>
+        <li>Instala Pear Desktop (en Windows: <b>winget install pear-devs.pear-desktop</b>) y entra con tu cuenta de YouTube Music.</li>
+        <li>En Pear, abre <b>Plugins → API Server</b> y actívalo.</li>
+        <li>La primera vez que VibeDeck se conecte, Pear te pregunta si lo permites: dale <b>Permitir</b>.</li>
+      </ol>
+      <div class="row">
+        <div><label for="pear_host">Equipo con Pear</label><input type="text" id="pear_host" inputmode="decimal" placeholder="127.0.0.1"></div>
+        <div><label for="pear_port">Puerto</label><input type="text" id="pear_port" inputmode="numeric" placeholder="26538"></div>
+      </div>
+      <p style="margin:10px 0 0;font-size:12px">Si Pear corre en este mismo PC, deja 127.0.0.1. Las sugerencias salen de la radio de YouTube Music, sin llaves ni cuentas extra.</p>
+    </div>
+
+    <div class="card">
+      <h2>BPM y tonalidad (recomendado)</h2>
+      <p>Para que la vibra use el tempo y la tonalidad (rueda Camelot). El BPM llega de Deezer sin hacer nada; la tonalidad necesita una llave gratuita de <a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM.com</a>.</p>
+      <ol>
+        <li>Entra a <a href="https://getsongbpm.com/api" target="_blank" rel="noopener">getsongbpm.com/api</a> y pide tu llave con tu correo.</li>
+        <li>Como enlace de vuelta (backlink) puedes usar la página del proyecto: <b>github.com/latchdrift/VibeDeck-Rebel-Edition#credits</b>.</li>
+        <li>Activa la llave desde el correo y pégala aquí.</li>
+      </ol>
+      <label for="getsongbpm_api_key">API key de GetSongBPM</label><input type="password" id="getsongbpm_api_key" autocomplete="off" spellcheck="false">
+      <h2 style="font-size:15px;margin-top:16px">Rango del BPM en pantalla</h2>
+      <p style="margin:0 0 10px">Las bases de datos a veces dan el doble o la mitad del tempo que se siente. Con un rango, VibeDeck muestra cada BPM dentro de él, como hacen muchos programas de DJ. Solo cambia el número en pantalla: la vibra y el Auto-DJ ya cuentan mitad y doble tiempo como compatibles. Viene activado en 78–156 porque YouTube Music no entrega el código ISRC de las canciones: VibeDeck las busca por nombre en Deezer y GetSongBPM, y así llegan más tempos al doble o a la mitad (una balada de bluegrass a 172 en vez de 86).</p>
+      <div class="fx" id="bpmr">
+        <label><input type="radio" name="bpmr" value="off"><span>Como viene</span></label>
+        <label><input type="radio" name="bpmr" value="78-156"><span>78–156</span></label>
+        <label><input type="radio" name="bpmr" value="90-180"><span>90–180 (rápidos)</span></label>
+      </div>
+      <div class="toggle" style="margin-top:14px">
+        <div><h2 style="font-size:15px">Manual matching automático</h2><p style="margin:0">Cuando una canción no tiene BPM ni tonalidad, VibeDeck escucha su muestra de 30 s y los estima solo (salen con ~).</p></div>
+        <label class="switch"><input type="checkbox" id="auto_match"><span class="slider"></span></label>
+      </div>
+      <p style="margin:10px 0 0;font-size:12px">Datos de BPM y tonalidad: <a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM.com</a> y Deezer.</p>
+    </div>
+
+    <div class="card">
+      <h2>Last.fm (opcional)</h2>
+      <p>Solo para sugerir cuando YouTube Music no da radio para la canción.</p>
+      <label for="lastfm_api_key">API key de Last.fm</label><input type="password" id="lastfm_api_key" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="sec" id="back">Volver</button>
+    <button class="pri" id="save">Guardar</button>
+  </div>
+  <div id="msg"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const F = ["pear_host","pear_port"];
+function syncDemo(){ $("#real").classList.toggle("dim", $("#demo").checked); }
+async function load(){
+  try{
+    const c = await (await fetch("/api/config")).json();
+    F.forEach(k => $("#"+k).value = c[k] || "");
+    $("#demo").checked = !!c.demo;
+    $("#auto_match").checked = c.auto_match !== false;
+    const br = document.querySelector(`input[name=bpmr][value="${c.bpm_range || "78-156"}"]`);
+    if (br) br.checked = true;
+    $("#lastfm_api_key").placeholder = c.lastfm_api_key_set ? "•••••• guardado" : "";
+    $("#getsongbpm_api_key").placeholder = c.getsongbpm_api_key_set ? "•••••• guardado (déjalo vacío para no cambiarlo)" : "";
+  }catch(e){ $("#msg").textContent = "No se pudo leer la configuración: " + e.message; }
+  syncDemo();
+}
+// visual effects live in this screen's storage, not in the server config
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k, v){ try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} }
+function fxNow(){
+  const fx = lsGet("vdFx") || "auto", hint = lsGet("vdHint");
+  let r = null; try { r = JSON.parse(lsGet("vdProbe") || "null"); } catch(e){}
+  let t;
+  if (fx === "full") t = "Ahora: completo (elegido a mano).";
+  else if (fx === "lite") t = "Ahora: liviano (elegido a mano).";
+  else if (hint === "lite") t = "Ahora: liviano, porque este equipo es de 32 bits o tiene poca memoria.";
+  else if (hint === "probe") t = r ? `Ahora: ${r.mode === "lite" ? "liviano" : "completo"}, la prueba midió ${r.fps} cuadros por segundo.` : "Se medirá la próxima vez que abras la consola.";
+  else t = "Ahora: completo (en el navegador).";
+  $("#fxnow").textContent = t;
+  $("#fxagain").hidden = hint !== "probe";
+  document.querySelectorAll("#fx input").forEach(i => i.checked = i.value === fx);
+}
+$("#fx").onchange = e => { lsSet("vdFx", e.target.value === "auto" ? null : e.target.value); fxNow(); };
+$("#fxagain").onclick = () => { lsSet("vdProbe", null); $("#fxagain").textContent = "Listo, se medirá al volver a la consola"; fxNow(); };
+fxNow();
+// TV remote: arrows jump to the nearest field or button in that direction
+addEventListener("keydown", e => {
+  const el = document.activeElement;
+  if (e.key === "Enter" && el && (el.type === "checkbox" || el.type === "radio")){ e.preventDefault(); el.click(); return; }
+  const D = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key];
+  if (!D) return;
+  const cur = document.activeElement;
+  if (D[0] && cur && cur.tagName === "INPUT" && (cur.type === "text" || cur.type === "password" || cur.type === "radio")) return;
+  document.body.classList.add("kb");
+  const list = [...document.querySelectorAll("a[href],button,input,select")].filter(el => {
+    const t = el.type === "radio" || el.type === "checkbox" ? el.parentElement : el;
+    const r = t.getBoundingClientRect(); return !el.disabled && !el.closest(".dim") && r.width + r.height > 0 && !el.hidden;
+  });
+  e.preventDefault();
+  if (!list.includes(cur)){ list[0] && list[0].focus(); return; }
+  const box = el => { const t = el.type === "radio" || el.type === "checkbox" ? el.parentElement : el; return t.getBoundingClientRect(); };
+  const a = box(cur), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let best = null, bs = Infinity;
+  for (const el of list){
+    if (el === cur || (el.name && el.name === cur.name && el.type === "radio")) continue;
+    const r = box(el), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const main = (x - ax) * D[0] + (y - ay) * D[1];
+    if (main <= 4) continue;
+    const sc = main + (Math.abs((x - ax) * D[1]) + Math.abs((y - ay) * D[0])) * 2.2;
+    if (sc < bs){ bs = sc; best = el; }
+  }
+  if (best){ if (best.type === "radio"){ const c = document.querySelector(`input[name="${best.name}"]:checked`); (c || best).focus(); } else best.focus();
+    best.scrollIntoView({block: "nearest"}); }
+});
+$("#demo").onchange = syncDemo;
+$("#back").onclick = () => location.href = "/";
+$("#save").onclick = async () => {
+  const body = {demo: $("#demo").checked, auto_match: $("#auto_match").checked};
+  const br = document.querySelector("input[name=bpmr]:checked");
+  if (br) body.bpm_range = br.value;
+  F.forEach(k => body[k] = $("#"+k).value.trim());
+  body.lastfm_api_key = $("#lastfm_api_key").value.trim();
+  body.getsongbpm_api_key = $("#getsongbpm_api_key").value.trim();
+  $("#msg").textContent = "Guardando…";
+  try{
+    const r = await (await fetch("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)})).json();
+    if (r.ok === false) throw new Error(r.error || "error");
+    $("#msg").textContent = "¡Listo! Abriendo VibeDeck…";
+    setTimeout(() => location.href = "/", 600);
+  }catch(e){ $("#msg").textContent = "No se pudo guardar: " + e.message; }
+};
+load();
+</script>
+</body>
+</html>
