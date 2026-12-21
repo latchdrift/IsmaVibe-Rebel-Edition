@@ -47,8 +47,8 @@ VibeDeck never plays or downloads YouTube audio. It only tells Pear Desktop what
 
 ## Quick start (Windows)
 
-1. Install Pear Desktop: `winget install pear-devs.pear-desktop`. Sign in to YouTube Music in it.
-2. In Pear: **Plugins → API Server → on**.
+1. Install Pear Desktop from its [releases page](https://github.com/pear-devs/pear-desktop/releases/latest) (on Windows the installer is still named `YouTube-Music-Web-Setup-….exe`). Sign in to YouTube Music in it.
+2. In Pear: **Plugins → API Server → on**. If you don't see the menu, press **Alt**.
 3. Install [Python 3.11+](https://www.python.org/downloads/), download this repo and run `scripts\start-windows.bat`.
 4. Pear asks whether to allow VibeDeck: press **Allow** (once).
 5. Open the "From the tablet" address on your tablet, phone or TV browser.
@@ -73,7 +73,7 @@ Light on the console: small local requests to Pear and a few lookups per song, a
 ## Honest notes
 
 - Pear Desktop and ytmusicapi are community projects, not official. If Google changes YouTube Music, they may break until the community fixes them.
-- Pear has plugins (ad blocking, downloads) that go against YouTube's terms. VibeDeck doesn't need or use any of them.
+- Pear has plugins (ad blocking, downloads). VibeDeck doesn't need or use any of them.
 - YouTube, YouTube Music and Google are trademarks of Google LLC. This project is not affiliated with or endorsed by Google.
 
 ## Credits
@@ -101,8 +101,8 @@ Idea, design and decisions by latchdrift, with AI as a coding copilot.
 ¿Tienes Sonos y TIDAL? Usa la original: [VibeDeck for Sonos](https://github.com/latchdrift/Sonos-VibeDeck).
 
 **Cómo arrancar (Windows)**
-1. Instala Pear Desktop: `winget install pear-devs.pear-desktop`, y entra con tu cuenta de YouTube Music.
-2. En Pear: **Plugins → API Server → activado**.
+1. Instala Pear Desktop desde su [página de descargas](https://github.com/pear-devs/pear-desktop/releases/latest) (en Windows el instalador todavía se llama `YouTube-Music-Web-Setup-….exe`) y entra con tu cuenta de YouTube Music.
+2. En Pear: **Plugins → API Server → activado**. Si no ves el menú, presiona **Alt**.
 3. Instala [Python 3.11+](https://www.python.org/downloads/), baja este repo y corre `scripts\start-windows.bat`.
 4. Pear te pregunta si permites a VibeDeck: dale **Permitir** (una sola vez).
 5. Abre la dirección "From the tablet" en el navegador de tu tablet, celular o TV.
