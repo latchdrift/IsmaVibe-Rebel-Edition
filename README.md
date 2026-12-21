@@ -92,6 +92,8 @@ Light on the console: small local requests to Pear and a few lookups per song, a
 
 Special thanks to [SERRAFON](https://github.com/SERRAFON), who first pointed me to Pear Desktop. That tip is the reason this edition exists.
 
+**Tester:** [SERRAFON](https://github.com/SERRAFON) tests every Rebel version on his own setup: the pauses Pear doesn't report, the sound on the TV, the genres in *Keep*… Without him these features couldn't be confirmed.
+
 Idea, design and decisions by latchdrift, with AI as a coding copilot.
 
 ## License
@@ -122,5 +124,7 @@ Idea, design and decisions by latchdrift, with AI as a coding copilot.
 **Notas honestas:** Pear Desktop y ytmusicapi son proyectos de la comunidad, no oficiales, y se pueden romper si Google cambia algo. VibeDeck nunca reproduce ni descarga audio de YouTube: solo le dice a Pear qué encolar. YouTube y YouTube Music son marcas de Google LLC; este proyecto no tiene relación con Google.
 
 Gracias especiales a [SERRAFON](https://github.com/SERRAFON), que me dio la primera pista de Pear Desktop. Gracias a esa pista existe esta edición.
+
+**Tester:** [SERRAFON](https://github.com/SERRAFON) prueba cada versión de la Rebel en su propio equipo: las pausas que Pear no avisa, el sonido en el TV, los géneros en *Mantener*… Sin él no podríamos confirmar estas funciones.
 
 Idea, diseño y decisiones de latchdrift, con la IA como copiloto de programación.
