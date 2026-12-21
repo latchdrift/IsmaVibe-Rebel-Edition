@@ -74,6 +74,9 @@ def parse_queue(raw: dict | None) -> tuple[list[dict], int]:
     return items, current
 
 
+QUIET_PAUSE = 1.5   # seconds of total silence that count as a pause
+
+
 class PearBridge:
     def __init__(self, host: str = "127.0.0.1", port: int = 26538, token_file: Path | None = None,
                  session: requests.Session | None = None, client_id: str = "", mixer=None):
@@ -93,6 +96,7 @@ class PearBridge:
         # Pear's API only refreshes the time and volume on some page events,
         # so VibeDeck keeps its own clock and remembers the volume it set.
         self._clock = {"vid": None, "pos": 0.0, "at": 0.0, "reported": None, "playing": False}
+        self._quiet_since = None  # when Pear's sound went silent while its API still says "playing"
         self._vol = {"reported": None, "mine": None}
         if mixer is None and self.host in ("127.0.0.1", "localhost", "::1"):
             from . import win_volume
@@ -200,9 +204,28 @@ class PearBridge:
         elif reported != c["reported"]:
             c.update(pos=float(reported or 0), at=now, reported=reported, playing=playing)   # Pear moved: trust it
         elif playing != c["playing"]:
-            c.update(pos=est, at=now, playing=playing)                                      # freeze / resume
+            if not playing and self._quiet_since:                                         # paused when the sound stopped,
+                est -= max(0.0, now - self._quiet_since)                                  # not when we noticed it
+            c.update(pos=max(0.0, est), at=now, playing=playing)                            # freeze / resume
         pos = c["pos"] + ((now - c["at"]) if c["playing"] else 0)
         return int(min(pos, duration) if duration else pos)
+
+    def _silent_pause(self, now: float | None = None) -> bool:
+        """Pear says it's playing, but has it been fully silent for 1.5 s?
+        (A pause made from Pear, the media keys or Windows isn't always
+        reported by its API; the app's sound level tells the truth.)"""
+        try:
+            loud = self.mixer.sounding()
+        except Exception as e:  # noqa: BLE001
+            log.debug("mixer meter unavailable: %s", e)
+            loud = None
+        now = time.time() if now is None else now
+        if loud is not False:
+            self._quiet_since = None
+            return False
+        if self._quiet_since is None:
+            self._quiet_since = now
+        return now - self._quiet_since >= QUIET_PAUSE
 
     def _volume(self, reported):
         v = self._vol
@@ -238,6 +261,8 @@ class PearBridge:
         nxt = [{"title": i["title"], "artist": i["artist"], "art": i["art"]}
                for i in items[cur:cur + queue_preview]] if queue_preview else []
         playing = bool(song) and not song.get("isPaused")
+        if playing and self.mixer and hasattr(self.mixer, "sounding"):
+            playing = not self._silent_pause()
         duration = int(song.get("songDuration") or 0)
         position = self._position(vid, song.get("elapsedSeconds"), playing, duration) if vid else 0
         return {

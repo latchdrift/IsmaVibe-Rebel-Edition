@@ -604,6 +604,69 @@ def test_pear_clock_and_volume_when_pear_goes_quiet(tmp_path, monkeypatch):
     assert br.state()["volume"] == 25
 
 
+def test_pause_pear_didnt_report_stops_the_clock(tmp_path, monkeypatch):
+    from vibedeck import pear_bridge as PB
+    now = [1000.0]
+    monkeypatch.setattr(PB.time, "time", lambda: now[0])
+    fake = FakePear(need_auth=False)
+    song = {"title": "Folsom Prison Blues", "artist": "Johnny Cash", "videoId": "AAAAAAAAAAA",
+            "isPaused": False, "songDuration": 165, "elapsedSeconds": 10}
+    real = fake.request
+    def req(method, url, json=None, headers=None, timeout=None):
+        if url.endswith("/song"): return FakePear.R(200, dict(song))
+        return real(method, url, json, headers, timeout)
+    fake.request = req
+    sound = {"on": True}
+    class Mixer:
+        get = staticmethod(lambda: 50)
+        sounding = staticmethod(lambda: sound["on"])
+    br = PB.PearBridge(session=fake, token_file=tmp_path / "t.json", mixer=Mixer)
+    assert br.state()["position"] == 10
+    now[0] += 20
+    assert br.state()["position"] == 30
+    sound["on"] = False                          # paused from Pear / media keys: API still says playing
+    assert br.state()["state"] == "PLAYING"      # a short silence isn't a pause yet
+    now[0] += 1
+    br.state()
+    now[0] += 1
+    st = br.state()
+    assert st["state"] == "PAUSED_PLAYBACK" and st["position"] == 30   # frozen where the sound stopped
+    now[0] += 120                                # listening to someone's voice notes
+    assert br.state()["position"] == 30
+    sound["on"] = True; now[0] += 5             # resumed
+    st = br.state()
+    assert st["state"] == "PLAYING" and st["position"] == 30
+    now[0] += 3
+    assert br.state()["position"] == 33
+
+
+def test_mixer_meter_ignores_muted_slider():
+    from vibedeck import win_volume
+    import sys, types
+    mod = types.ModuleType("pycaw.pycaw"); mod.IAudioMeterInformation = object
+    sys.modules.setdefault("pycaw", types.ModuleType("pycaw")); sys.modules["pycaw.pycaw"] = mod
+    class Meter:
+        def __init__(self, p): self.p = p
+        def GetPeakValue(self): return self.p
+    class Ctl:
+        def __init__(self, p): self.p = p
+        def QueryInterface(self, i): return Meter(self.p)
+    class Vol:
+        def __init__(self, v, m=0): self.v, self.m = v, m
+        def GetMasterVolume(self): return self.v
+        def GetMute(self): return self.m
+    class Proc:
+        def name(self): return "YouTube Music.exe"
+    def U(vol, peak):
+        s = type("S", (), {"Process": Proc(), "SimpleAudioVolume": vol, "_ctl": Ctl(peak)})()
+        return type("U", (), {"GetAllSessions": staticmethod(lambda: [s])})
+    assert win_volume.sounding(U(Vol(0.5), 0.3)) is True
+    assert win_volume.sounding(U(Vol(0.5), 0.0)) is False
+    assert win_volume.sounding(U(Vol(0.0), 0.0)) is None      # slider at 0: can't tell, don't freeze
+    assert win_volume.sounding(U(Vol(0.5, 1), 0.0)) is None   # muted
+    assert win_volume.sounding(type("U", (), {"GetAllSessions": staticmethod(lambda: [])})) is None
+
+
 def test_volume_through_windows_mixer(tmp_path):
     from vibedeck import win_volume
     from vibedeck.pear_bridge import PearBridge

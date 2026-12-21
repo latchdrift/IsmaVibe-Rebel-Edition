@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.latchdrift.vibedeckrebel"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.3.1"
     }
 
     // Release signing comes from environment variables (set by GitHub Actions

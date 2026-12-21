@@ -54,6 +54,33 @@ def get(utilities=None) -> int | None:
     return None
 
 
+def sounding(utilities=None) -> bool | None:
+    """True if Pear is putting out sound right now, False if it's silent,
+    None if we can't tell (no session, muted slider, or the meter failed).
+
+    Pear's API doesn't always report a pause made from Pear itself, the
+    media keys or Windows, so VibeDeck listens to the app's level meter."""
+    try:
+        from pycaw.pycaw import IAudioMeterInformation
+    except ImportError:
+        try:
+            from pycaw.api.endpointvolume import IAudioMeterInformation
+        except ImportError:
+            return None
+    seen = False
+    for s in _sessions(utilities):
+        try:
+            if s.SimpleAudioVolume.GetMasterVolume() <= 0.001 or s.SimpleAudioVolume.GetMute():
+                continue                  # muted on purpose: the meter would read 0 anyway
+            meter = s._ctl.QueryInterface(IAudioMeterInformation)
+            seen = True
+            if meter.GetPeakValue() > 0.0001:
+                return True
+        except Exception as e:  # noqa: BLE001
+            log.debug("mixer meter failed: %s", e)
+    return False if seen else None
+
+
 def set(value: int, utilities=None) -> bool:  # noqa: A001
     done = False
     for s in _sessions(utilities):

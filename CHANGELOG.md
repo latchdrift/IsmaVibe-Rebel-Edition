@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- **Pauses the API didn't report.** A pause made in Pear itself, with the media keys or from Windows isn't always reported by Pear's API, so the progress bar kept running to the end. On the same PC, VibeDeck now also checks Pear's sound level in the Windows mixer: 1.5 s of total silence counts as a pause, and the bar stops where the sound stopped. If Pear's slider is at 0 or muted, this check is skipped.
+- Performance: one quick read of the mixer level per screen refresh, on the PC only. Nothing changes on the tablet or the TV.
+
 ## 0.3.0
 
 - **Updates itself on the PC.** `start-windows.bat` now asks GitHub for the latest release when it starts; if it's newer, it downloads it and replaces the program files, then starts. Your `config.json`, the Pear permission, caches and anything else of yours are never touched. No internet? It starts with the version it has. Turn it off with `"auto_update": false` in `config.json`. (This version still has to be copied by hand once.)
