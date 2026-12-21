@@ -1,0 +1,14 @@
+config.json
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+
+# Pear Desktop access token (never commit it)
+vibedeck-pear.json
+
+# caches
+vibedeck-features.json
+vibedeck-features.tmp
+vibedeck-lyrics.json
+vibedeck-genres.json
