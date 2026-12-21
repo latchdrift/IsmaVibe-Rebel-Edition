@@ -727,3 +727,42 @@ def test_tv_discovery_answer():
     s.settimeout(2)
     s.sendto(b"VIBEDECK?", ("127.0.0.1", 47899))
     assert s.recvfrom(64)[0] == b"VIBEDECK 5001 Sala"
+
+
+def test_pc_auto_update(tmp_path):
+    import importlib.util, io, json as _j, zipfile
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("vd_update", Path(__file__).resolve().parent.parent / "scripts" / "update.py")
+    up = importlib.util.module_from_spec(spec); spec.loader.exec_module(up)
+
+    root = tmp_path / "install"
+    (root / "vibedeck").mkdir(parents=True)
+    (root / "vibedeck" / "__init__.py").write_text('__version__ = "0.2.0"\n')
+    (root / "config.json").write_text('{"getsongbpm_api_key": "MINE"}')
+    (root / "vibedeck-pear.json").write_text('{"token": "MINE"}')
+    (root / "notes.txt").write_text("mine")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        top = "latchdrift-VibeDeck-Rebel-Edition-abc123/"
+        z.writestr(top + "vibedeck/__init__.py", '__version__ = "0.3.0"\n')
+        z.writestr(top + "vibedeck/new_module.py", "x = 1\n")
+        z.writestr(top + "config.json", '{"getsongbpm_api_key": ""}')          # must never replace yours
+        z.writestr(top + "android/app/build.gradle.kts", "android")             # not needed on the PC
+        z.writestr(top + "scripts/start-windows.bat", "@echo new")              # the running .bat stays
+        z.writestr(top + "../evil.txt", "no")
+    n = up.apply_zip(buf.getvalue(), root, expect="v0.3.0")
+    assert n == 2 and up.local_version(root) == "0.3.0" and (root / "vibedeck" / "new_module.py").exists()
+    assert _j.loads((root / "config.json").read_text())["getsongbpm_api_key"] == "MINE"
+    assert "MINE" in (root / "vibedeck-pear.json").read_text() and (root / "notes.txt").read_text() == "mine"
+    assert not (root / "android").exists() and not (root / "scripts" / "start-windows.bat").exists()
+    assert not (tmp_path / "evil.txt").exists()
+
+    import pytest
+    with pytest.raises(ValueError):                                        # tag and files must agree
+        up.apply_zip(buf.getvalue(), root, expect="v0.4.0")
+    assert up.version_tuple("v0.10.0") > up.version_tuple("0.9.9")
+    rel = {"tag_name": "v0.3.0", "zipball_url": "https://api.github.com/repos/x/y/zipball/v0.3.0"}
+    assert up.latest("x/y", get=lambda u, t: _j.dumps(rel).encode()) == ("v0.3.0", rel["zipball_url"])
+    (root / "config.json").write_text('{"auto_update": false}')
+    assert not up.enabled(root)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- **Updates itself on the PC.** `start-windows.bat` now asks GitHub for the latest release when it starts; if it's newer, it downloads it and replaces the program files, then starts. Your `config.json`, the Pear permission, caches and anything else of yours are never touched. No internet? It starts with the version it has. Turn it off with `"auto_update": false` in `config.json`. (This version still has to be copied by hand once.)
+
 ## 0.2.0 — the TV app
 
 - **Android app for TVs, tablets and phones.** A small console app (no server inside: Pear Desktop runs on the PC). It finds the PC running VibeDeck on the home Wi-Fi by itself, remembers it and shows the console full screen, with the TV remote. If it can't find it, it asks for the address once ("From the tablet" in the PC's window). Shows up in the Android TV launcher with its own banner, works on 32-bit TVs, starts a fresh page if the TV freezes it, and reconnects on its own when the PC comes back.
