@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- **Volume on touch screens: − / + buttons.** On phones and tablets the volume slider is replaced by two buttons, so Android's "swipe up to go home" gesture can't change the volume by accident. Each tap moves 2 points below 20 (where each point is louder) and 5 above. The PC and the TV keep the slider.
+- Performance: none (two buttons and a CSS rule).
+
 ## 0.4.0
 
 - **Sound on the TV (🔊 *Escuchar aquí*).** The speaker button in the deck plays Pear's sound on that device: the TV app, a tablet, a phone. Only Pear's own sound is captured (Windows per-app loopback, Windows 10 2004 or later), never notifications or voice notes from the PC. It plays about 0.35 s behind the PC; turn the PC down to avoid hearing it twice. Each device remembers it, and the TV app turns it back on by itself.

@@ -155,6 +155,16 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 .seek.drag .tip{opacity:1}
 .vol{display:flex;align-items:center;gap:10px;color:var(--mut);justify-content:flex-end}
 .vol svg{width:18px;height:18px;flex:none}
+/* touch screens: − / + buttons instead of the slider, so the Android "swipe up
+   to go home" gesture can't change the volume by accident */
+.vb{display:none;width:44px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);
+  color:var(--txt,#fff);font-size:24px;line-height:1;place-items:center;flex:none;cursor:pointer;touch-action:manipulation}
+.vb:active{transform:scale(.94)}
+@media (pointer:coarse){
+  .vol #vol{display:none}
+  .vb{display:grid}
+  .vol #volv{width:36px!important;text-align:center!important;font-size:16px!important;color:var(--txt,#fff)}
+}
 input[type=range]{width:min(200px,100%);accent-color:var(--acc);height:28px}
 
 #sheet .vinyl{animation-play-state:running;animation-duration:3.6s}
@@ -438,8 +448,10 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
       <div class="prog"><span id="tpos">0:00</span><div class="seek" id="seek" tabindex="0" title="Arrastra o toca para mover la canción"><div class="bar"><i id="barfill"></i></div><b class="knob" id="knob"></b><span class="tip" id="seektip">0:00</span></div><span id="tdur">0:00</span></div>
     </div>
     <div class="vol"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/></svg>
+      <button class="vb" id="vdn" aria-label="Bajar volumen">−</button>
       <input type="range" id="vol" min="0" max="100" value="0" aria-label="Volumen">
-      <span id="volv" style="width:28px;text-align:right;font-size:13px">0</span></div>
+      <span id="volv" style="width:28px;text-align:right;font-size:13px">0</span>
+      <button class="vb" id="vup" aria-label="Subir volumen">+</button></div>
   </div>
 </div>
 
@@ -1245,6 +1257,16 @@ $("#pp").onclick = () => control("toggle");
 $("#next").onclick = () => control("next");
 $("#prev").onclick = () => control("previous");
 let volT;
+// − / + : one tap, one step (small steps at low volume, where each point is louder)
+function volStep(dir){
+  const cur = +($("#volv").textContent) || 0;
+  const step = (dir > 0 ? cur : cur - 1) < 20 ? 2 : 5;
+  const v = Math.max(0, Math.min(100, cur + dir * step));
+  volDrag = true; $("#volv").textContent = v; $("#vol").value = v;
+  clearTimeout(volT); volT = setTimeout(() => { control("volume", v); volDrag = false; }, 250);
+}
+$("#vdn").onclick = () => volStep(-1);
+$("#vup").onclick = () => volStep(1);
 $("#vol").oninput = e => { volDrag = true; $("#volv").textContent = e.target.value; clearTimeout(volT); volT = setTimeout(() => { control("volume", +e.target.value); volDrag = false; }, 180); };
 $("#room").onchange = async e => { await api("/api/room", {name:e.target.value}).catch(()=>{}); lastKey = null; poll(); };
 $("#refresh").onclick = () => loadSugg(true);
