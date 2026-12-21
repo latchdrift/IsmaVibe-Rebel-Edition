@@ -294,7 +294,7 @@ class MainActivity : AppCompatActivity() {
         setBackgroundColor(Color.parseColor("#0B0B10"))
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
-        settings.mediaPlaybackRequiresUserGesture = true
+        settings.mediaPlaybackRequiresUserGesture = false   // "Escuchar aquí" resumes by itself when the TV app opens
         addJavascriptInterface(Bridge(), "VD")
         webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {

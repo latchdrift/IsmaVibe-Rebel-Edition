@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- **Sound on the TV (🔊 *Escuchar aquí*).** The speaker button in the deck plays Pear's sound on that device: the TV app, a tablet, a phone. Only Pear's own sound is captured (Windows per-app loopback, Windows 10 2004 or later), never notifications or voice notes from the PC. It plays about 0.35 s behind the PC; turn the PC down to avoid hearing it twice. Each device remembers it, and the TV app turns it back on by itself.
+- Performance: the capture only runs while at least one device listens. About 1.5 Mbps of Wi-Fi per listening device, almost no CPU on the PC (no compression) and very little on the TV (plain audio, no GPU).
+- **"Keep" stays in the same kind of music.** With *Keep ⇔* on, only records with a similar tempo **and** the same family of music or a close one light up: rock with metal, punk or blues; salsa with merengue, bachata or cumbia… never rock to salsa or country. Records whose genre isn't known yet are half lit. The choice is shared by every screen and remembered, and **Auto-DJ follows it too**: it picks the same family first, then a close one, and if nothing fits it doesn't queue a jump. *Raise* and *Lower* can still change genre on purpose.
+- How: the genre of each suggested artist comes from MusicBrainz (what people file them under), else from Deezer, and is cached per artist.
+- Performance: the first time an artist shows up, MusicBrainz is asked one artist per second, in the background, so a list of 10 new artists takes about 10 s to fill in; the deck works normally meanwhile. After that it's all cached. Nothing changes on the tablet or the TV.
+
 ## 0.3.1
 
 - **Pauses the API didn't report.** A pause made in Pear itself, with the media keys or from Windows isn't always reported by Pear's API, so the progress bar kept running to the end. On the same PC, VibeDeck now also checks Pear's sound level in the Windows mixer: 1.5 s of total silence counts as a pause, and the bar stops where the sound stopped. If Pear's slider is at 0 or muted, this check is skipped.

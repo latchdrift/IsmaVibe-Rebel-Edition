@@ -829,3 +829,158 @@ def test_pc_auto_update(tmp_path):
     assert up.latest("x/y", get=lambda u, t: _j.dumps(rel).encode()) == ("v0.3.0", rel["zipball_url"])
     (root / "config.json").write_text('{"auto_update": false}')
     assert not up.enabled(root)
+
+
+def test_genre_families_and_neighbours():
+    from vibedeck.genres import family_label, genre_fit
+    assert family_label("Rock alternativo") == "Rock" and family_label("Latin Music") == "Música latina"
+    assert family_label("salsa romántica") == "Salsa" and family_label("Hip hop") == "Hip hop"
+    assert genre_fit("Rock", "Rock") == 1.0 and genre_fit("Rock", "Metal") == 0.7
+    assert genre_fit("Salsa", "Merengue") == 0.7
+    assert genre_fit("Rock", "Salsa") == 0.0 and genre_fit("Rock", "Country") == 0.0
+    assert genre_fit("Rock", None) is None and genre_fit("", "Salsa") is None
+
+
+def test_artist_family_cached_per_artist(tmp_path):
+    from vibedeck.genres import Genres
+    calls = []
+
+    class R:
+        status_code = 200
+        def __init__(self, b): self.b = b
+        def raise_for_status(self): pass
+        def json(self): return self.b
+
+    class S:
+        headers = {}
+        def get(self, url, params=None, timeout=None):
+            calls.append(url)
+            if "/artist" in url and "musicbrainz" in url:
+                return R({"artists": [{"name": "Héctor Lavoe", "score": 100,
+                                       "tags": [{"name": "salsa", "count": 9}, {"name": "latin", "count": 2}]}]})
+            return R({})
+    g = Genres(tmp_path / "g.json", session=S())
+    g._mb_last = 0
+    assert g.family_cached("Héctor Lavoe") is None
+    assert g.artist_family("Héctor Lavoe", title="El Cantante") == "Salsa"
+    n = len(calls)
+    assert g.artist_family("Héctor Lavoe, Willie Colón", title="Otra") == "Salsa" and len(calls) == n
+    assert Genres(tmp_path / "g.json", session=S()).family_cached("Héctor Lavoe") == "Salsa"
+
+
+def test_autodj_keep_never_jumps_genre():
+    from vibedeck.autodj import AutoDJ
+
+    class Bridge:
+        def queue_ids(self): return []
+
+    class Eng:
+        filter = "keep"
+        bridge = Bridge()
+        def __init__(self, res): self.res = res
+        def suggestions(self, st): return self.res
+
+    salsa = {"id": "s", "artist": "Grupo Niche", "energy": "same", "match": 95, "gfit": 0.0, "family": "Salsa"}
+    country = {"id": "c", "artist": "Johnny Cash", "energy": "same", "match": 90, "gfit": 0.0, "family": "Country"}
+    metal = {"id": "m", "artist": "Metallica", "energy": "up", "match": 60, "gfit": 0.7, "family": "Metal"}
+    rock = {"id": "r", "artist": "Soda Stereo", "energy": "up", "match": 55, "gfit": 1.0, "family": "Rock"}
+    res = {"items": [salsa, country, metal], "_pool": [rock], "current": {"family": "Rock"}}
+    dj = AutoDJ(Eng(res))
+    st = {"artist": "Los Prisioneros"}
+    assert dj._pick(st)["id"] == "r"                 # same family first, even from the reserve
+    res["_pool"] = []
+    assert dj._pick(st)["id"] == "m"                 # then a neighbour, never salsa or country
+    res["items"] = [salsa, country]
+    assert dj._pick(st) is None and "same kind of music" in dj.last_error
+    Eng.filter = "all"
+    assert dj._pick(st)["id"] == "s"                 # without Mantener, the best match as before
+    Eng.filter = "keep"
+    res["current"] = {"family": None}                # genre of the song unknown: energy rules as before
+    assert dj._pick(st)["id"] == "s"
+
+
+def test_filter_is_shared_and_remembered(tmp_path):
+    import json
+    from vibedeck import server
+    eng = server.Engine(None, None, None)
+    eng.cfg, eng.cfg_path = {}, tmp_path / "config.json"
+    assert eng.set_filter("keep") == "keep"
+    assert json.loads((tmp_path / "config.json").read_text())["filter"] == "keep"
+    try:
+        eng.set_filter("salsa")
+        assert False
+    except ValueError:
+        pass
+
+
+def test_engine_marks_families_without_network():
+    from vibedeck import server
+
+    class G:
+        def cached(self, isrc, title, artist): return {"main": "Rock alternativo"}
+        def family_cached(self, artist): return {"Metallica": "Metal", "Grupo Niche": "Salsa"}.get(artist)
+        def artist_family(self, *a, **k): raise AssertionError("no network while building")
+
+    eng = server.Engine(None, None, None)
+    eng.genres = G()
+    cur = {"title": "De música ligera", "artist": "Soda Stereo"}
+    pool = [{"artist": "Metallica"}, {"artist": "Grupo Niche"}, {"artist": "Nuevo"}]
+    eng._mark_families(cur, pool)
+    assert cur["family"] == "Rock" and [p["gfit"] for p in pool] == [0.7, 0.0, None]
+
+
+def test_tv_audio_stream_reaches_every_deck_and_stops_when_alone():
+    import math, struct, threading, time, requests
+    from http.server import ThreadingHTTPServer
+    from vibedeck import server, tv_audio
+
+    made = []
+
+    class Tone:
+        def __init__(self):
+            self.i = 0
+            self.closed = False
+            made.append(self)
+        def read(self):
+            time.sleep(0.02)
+            out = bytearray()
+            for _ in range(960):   # 20 ms of a 440 Hz tone
+                v = int(8000 * math.sin(2 * math.pi * 440 * self.i / tv_audio.RATE))
+                out += struct.pack("<hh", v, v)
+                self.i += 1
+            return bytes(out)
+        def close(self):
+            self.closed = True
+
+    eng = server.Engine(None, None, None)
+    eng.cfg, eng.demo = {}, True
+    eng.tv_audio = tv_audio.AudioHub(Tone, linger=0.3)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(eng))
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}/api/audio/stream"
+
+    def grab(n):
+        with requests.get(url, stream=True, timeout=5) as r:
+            assert r.headers["X-Audio-Format"] == "s16le;48000;2"
+            got = b""
+            for piece in r.iter_content(4096):
+                got += piece
+                if len(got) >= n:
+                    return got
+
+    out = {}
+    ts = [threading.Thread(target=lambda k=k: out.__setitem__(k, grab(tv_audio.CHUNK * 3))) for k in "ab"]
+    [t.start() for t in ts]; [t.join(10) for t in ts]
+    assert len(made) == 1                                  # two TVs, one capture
+    for k in "ab":
+        samples = struct.unpack("<%dh" % (len(out[k]) // 2), out[k])
+        assert max(samples) > 7000                            # the tone arrived
+    time.sleep(1.5)
+    assert eng.tv_audio.listeners() == 0 and made[0].closed  # nobody listening: capture stops
+    srv.shutdown()
+
+
+def test_tv_audio_only_where_pear_plays_on_windows():
+    from vibedeck import tv_audio
+    assert tv_audio.available() is False or __import__("sys").platform == "win32"

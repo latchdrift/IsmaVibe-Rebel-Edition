@@ -90,6 +90,50 @@ def family_of(names_counts: list[tuple[str, int]]) -> str:
     return max(score, key=lambda f: (score[f], -order.index(f)))
 
 
+# Families that sit next to each other on a dance floor. "Mantener" (keep)
+# only lets the next song move to the same family or a neighbour, so rock
+# never jumps to salsa or country.
+NEIGHBORS = {
+    "Rock": {"Metal", "Punk", "Blues", "Pop"}, "Metal": {"Rock", "Punk"}, "Punk": {"Rock", "Metal", "Ska"},
+    "Hip hop": {"R&B", "Reggaetón"}, "Reggaetón": {"Hip hop", "Música latina"},
+    "Salsa": {"Merengue", "Bachata", "Cumbia", "Bolero", "Música latina"},
+    "Merengue": {"Salsa", "Bachata", "Cumbia", "Música latina"},
+    "Bachata": {"Salsa", "Merengue", "Bolero", "Música latina"},
+    "Cumbia": {"Salsa", "Merengue", "Vallenato", "Música latina"}, "Vallenato": {"Cumbia", "Música latina"},
+    "Bolero": {"Salsa", "Bachata", "Música latina"},
+    "Música latina": {"Salsa", "Merengue", "Bachata", "Cumbia", "Vallenato", "Bolero", "Reggaetón"},
+    "Electrónica": {"Disco", "Pop"}, "Disco": {"Electrónica", "Soul & Funk", "Pop"},
+    "Jazz": {"Blues", "Soul & Funk"}, "Blues": {"Rock", "Jazz", "Soul & Funk", "Country"},
+    "Reggae": {"Ska"}, "Ska": {"Reggae", "Punk"}, "Country": {"Folk", "Blues"}, "Folk": {"Country"},
+    "Clásica": set(), "R&B": {"Hip hop", "Soul & Funk", "Pop"},
+    "Soul & Funk": {"R&B", "Disco", "Jazz", "Blues"}, "Pop": {"Rock", "Electrónica", "R&B", "Disco"},
+}
+_LATIN_NAMES = {"latin music", "música latina", "latina", "latin", "latinoamericana"}
+
+
+def family_label(name: str) -> str:
+    """Broad family ("Rock", "Salsa"…) of a genre name from any source; '' if unknown."""
+    low = (name or "").strip().lower()
+    if not low:
+        return ""
+    if low in DEEZER_FAMILY:
+        return DEEZER_FAMILY[low]
+    if low in _LATIN_NAMES:
+        return "Música latina"
+    return family_of([(low, 1)])
+
+
+def genre_fit(a: str | None, b: str | None) -> float | None:
+    """1 same family, 0.7 neighbour, 0 a jump; None if either is unknown."""
+    if not a or not b:
+        return None
+    if a == b:
+        return 1.0
+    if b in NEIGHBORS.get(a, ()) or a in NEIGHBORS.get(b, ()):
+        return 0.7
+    return 0.0
+
+
 def full_genre(name: str) -> str:
     return FULL_NAME.get((name or "").strip().lower(), (name or "").strip())
 
@@ -244,6 +288,61 @@ class Genres:
             g = sorted((x for x in a.get("genres") or [] if x.get("name")), key=lambda x: -int(x.get("count") or 0))
             return [(x["name"], int(x.get("count") or 0)) for x in g], "artist"
         return [], ""
+
+    # ------------------------------------------------------ artist family
+    @staticmethod
+    def _fam_key(artist: str) -> str:
+        from .audio_features import _first_artist
+        return "fam:" + _first_artist(artist or "").strip().lower()
+
+    def family_cached(self, artist: str) -> str | None:
+        """Family already known for this artist ('' = looked up, unknown); None = not yet."""
+        with self._lock:
+            hit = self._cache.get(self._fam_key(artist))
+        if not hit or (not hit.get("fam") and time.time() - hit.get("at", 0) >= MISS_RETRY):
+            return None
+        return hit.get("fam", "")
+
+    def artist_family(self, artist: str, isrc: str = "", title: str = "") -> str:
+        """Broad family of an artist: MusicBrainz tags (what people file them
+        under), else the Deezer genre of this song. Cached per artist."""
+        known = self.family_cached(artist)
+        if known is not None:
+            return known
+        from .audio_features import _first_artist, _norm
+        name = _first_artist(artist or "").strip()
+        if not name:
+            return ""
+        fam = ""
+        try:
+            q = name.replace('"', " ").replace("\\", " ")
+            res = self._mb("/artist", {"query": f'artist:"{q}"', "limit": 3}) or {}
+            want = _norm(name)
+            for a in res.get("artists") or []:
+                got = _norm(a.get("name", ""))
+                if int(a.get("score") or 0) < 90 or not got or not (want == got or want in got or got in want):
+                    continue
+                fam = family_of([(t.get("name", ""), int(t.get("count") or 1)) for t in a.get("tags") or []])
+                break
+        except (requests.RequestException, RuntimeError, ValueError) as e:
+            log.info("musicbrainz artist %s: %s", name, e)
+        if not fam:
+            try:
+                fam = family_label(self.deezer_genre(isrc, title, artist))
+            except (requests.RequestException, RuntimeError, ValueError) as e:
+                log.info("deezer genre for family failed for %s: %s", name, e)
+                return ""   # not cached: try again later
+        with self._lock:
+            self._cache[self._fam_key(artist)] = {"fam": fam, "at": int(time.time())}
+            self._save()
+        return fam
+
+    def cached(self, isrc: str = "", title: str = "", artist: str = "") -> dict | None:
+        """This song's genre if it was already looked up (no network)."""
+        k = isrc or f"{(artist or '').lower()}|{(title or '').lower()}"
+        with self._lock:
+            hit = self._cache.get(k)
+        return hit if hit and hit.get("main") else None
 
     # ------------------------------------------------------------- public
     def get(self, isrc: str = "", title: str = "", artist: str = "") -> dict:

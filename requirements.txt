@@ -2,6 +2,8 @@ requests>=2.28
 ytmusicapi>=1.10
 # Pear's volume in the Windows mixer (Windows only)
 pycaw>=20240210; sys_platform == "win32"
+# Pear's sound for the TV (finds the Pear process)
+psutil>=5.9; sys_platform == "win32"
 # manual matching on a PC (listens to 30 s previews); optional
 numpy>=1.24
 miniaudio>=1.59

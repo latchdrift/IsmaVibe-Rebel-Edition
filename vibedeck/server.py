@@ -8,6 +8,7 @@ import re
 import logging
 import mimetypes
 import os
+import queue
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,6 +23,8 @@ from .lyrics import DemoLyrics, Lyrics
 from .genres import DemoGenres, Genres
 from .autodj import AutoDJ
 from .vibe import annotate, camelot
+from .genres import family_label, genre_fit
+from . import tv_audio
 
 log = logging.getLogger("vibedeck")
 CATALOGS = ("tidal", "ytmusic", "lastfm")
@@ -85,6 +88,9 @@ class Engine:
         self.match_on = False
         self.auto_match = False     # apply_config turns it on: estimate unmatched songs without a tap
         self.match_rev = 0          # bumps when new estimates are ready
+        self._fam_tried: set = set()  # songs whose families were already looked up
+        self._fam_busy = False
+        self.filter = "all"         # Todo / Mantener / Subir / Bajar, shared by every deck
         self._match_busy = 0
         self._match_pool = ThreadPoolExecutor(max_workers=2)
         self._last_built = {}
@@ -93,6 +99,7 @@ class Engine:
         """(Re)build the Pear bridge and YouTube Music catalog from a config dict.
         Used at start-up and whenever the setup page saves new values."""
         self.cfg = cfg
+        self.filter = cfg.get("filter") if cfg.get("filter") in FILTERS else "all"
         if force_demo or str(cfg.get("demo", "")).lower() in ("1", "true", "yes"):
             from .demo import DemoBridge, DemoTidal
             self.bridge, self.tidal = DemoBridge(), DemoTidal()
@@ -131,6 +138,8 @@ class Engine:
         with self._lock:
             for res in self._cache.values():
                 res["items"] = [i for i in res.get("items", []) if i.get("id") != track_id]
+                if res.get("_pool"):
+                    res["_pool"] = [i for i in res["_pool"] if i.get("id") != track_id]
 
     def _enrich(self, tracks):
         """Add BPM / key from Deezer + GetSongBPM (never fails the request)."""
@@ -223,6 +232,7 @@ class Engine:
                 self._cache.pop(next(iter(self._cache)))
         # after caching: a quick estimate job must be able to drop this entry
         self._after_build(key, res)
+        self._schedule_families(res)
         return res
 
     def _exclude(self, st, items):
@@ -251,7 +261,8 @@ class Engine:
                 current.update({k: info.get(k) for k in ("bpm", "key", "key_scale", "tags", "cover", "isrc")})
                 items = self._exclude(st, self.tidal.similar(tid, limit=self.n * 3))
                 self._enrich([current] + items)
-                items = annotate(current, items)[: self.n]
+                pool = annotate(current, items)
+                items = pool[: self.n]
                 src = getattr(self.tidal, "source", "tidal")
             elif self.lastfm.enabled and st.get("title"):
                 lf = self.lastfm.similar(st.get("artist", ""), st.get("title", ""), self.n * 2)
@@ -264,7 +275,8 @@ class Engine:
                         current.update({k: cur_t.get(k) for k in ("bpm", "key", "key_scale", "tags", "isrc")})
                     items = self._exclude(st, items)
                     self._enrich([current] + items)
-                    items = annotate(current, items)[: self.n]
+                    pool = annotate(current, items)
+                    items = pool[: self.n]
                 else:
                     items = [dict(t, id=None, match=int(t["match_lfm"] * 100), energy="same")
                              for t in lf][: self.n]
@@ -276,7 +288,75 @@ class Engine:
             log.exception("suggestions failed")
             return {"source": "error", "items": [], "current": current, "message": str(e)}
         current["camelot"] = current.get("camelot") or camelot(current.get("key"), current.get("key_scale"))
-        return {"source": src, "items": items, "current": current, "message": ""}
+        pool = locals().get("pool") or items
+        self._mark_families(current, pool)
+        return {"source": src, "items": items, "current": current, "message": "", "_pool": pool}
+
+    # ------------------------------------------------------ genre families
+    def _mark_families(self, current: dict, pool: list):
+        """Family of the playing song and of every pick, from what's already
+        known (no network here); unknown ones are looked up in the background."""
+        g = getattr(self, "genres", None)
+        if not g or not hasattr(g, "artist_family"):
+            return
+        hit = g.cached(current.get("isrc") or "", current.get("title", ""), current.get("artist", ""))
+        current["family"] = family_label(hit.get("main")) if hit else None
+        for it in pool:
+            it["family"] = g.family_cached(it.get("artist", ""))
+            it["gfit"] = genre_fit(current.get("family"), it.get("family"))
+
+    def _schedule_families(self, res: dict):
+        g = getattr(self, "genres", None)
+        key = res.get("_key")
+        if not g or not hasattr(g, "artist_family") or res.get("source") in ("none", "error"):
+            return
+        cur = res.get("current") or {}
+        pool = res.get("_pool") or res.get("items") or []
+        todo = [i for i in pool if i.get("family") is None]
+        if (cur.get("family") is not None or not cur.get("title")) and not todo:
+            return
+        with self._lock:
+            if key in self._fam_tried or self._fam_busy:
+                return
+            self._fam_tried.add(key)
+            if len(self._fam_tried) > 300:
+                self._fam_tried = set(list(self._fam_tried)[-100:])
+            self._fam_busy = True
+        shown = {id(i) for i in res.get("items") or []}
+
+        def refresh():
+            with self._lock:
+                self._cache.pop(key, None)
+            self.match_rev += 1
+
+        def run():
+            try:
+                if cur.get("family") is None and cur.get("title"):
+                    g.get(cur.get("isrc") or "", cur.get("title", ""), cur.get("artist", ""))
+                seen = set()
+                # the records on screen first, then the reserve Auto-DJ can use
+                for batch in ([i for i in todo if id(i) in shown], [i for i in todo if id(i) not in shown]):
+                    for i in batch:
+                        a = (i.get("artist") or "").lower()
+                        if a in seen:
+                            continue
+                        seen.add(a)
+                        g.artist_family(i.get("artist", ""), i.get("isrc") or "", i.get("title", ""))
+                    refresh()
+            except Exception as e:  # noqa: BLE001
+                log.info("genre family lookup failed: %s", e)
+            finally:
+                with self._lock:
+                    self._fam_busy = False
+
+        self._match_pool.submit(run)
+
+    def set_filter(self, value: str) -> str:
+        if value not in FILTERS:
+            raise ValueError(f"filter must be one of {FILTERS}")
+        self.filter = value
+        remember(self, "filter", value)
+        return value
 
 
 def proxy_art(url: str) -> str:
@@ -336,6 +416,31 @@ def make_handler(engine: Engine):
             self.end_headers()
             self.wfile.write(data)
 
+        def _audio_stream(self):
+            """Pear's sound as raw 16-bit stereo 48 kHz PCM, for as long as the
+            deck keeps listening."""
+            hub = getattr(engine, "tv_audio", None)
+            if not hub:
+                return self._json({"error": "TV audio needs VibeDeck and Pear on the same Windows PC"}, 404)
+            q = hub.subscribe()
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("X-Audio-Format", f"s16le;{tv_audio.RATE};{tv_audio.CHANNELS}")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                while True:
+                    try:
+                        piece = q.get(timeout=1)
+                    except queue.Empty:
+                        piece = bytes(tv_audio.CHUNK)      # nothing yet: silence keeps the line open
+                    self.wfile.write(piece)
+                    self.wfile.flush()
+            except OSError:
+                pass   # the deck stopped listening
+            finally:
+                hub.unsubscribe(q)
+
         # ----------------------------------------------------------- routes
         def do_GET(self):
             u = urlparse(self.path)
@@ -355,11 +460,16 @@ def make_handler(engine: Engine):
                     st = dict(st, art=proxy_art(st.get("art", "")),
                               next=[dict(n, art=proxy_art(n.get("art", ""))) for n in st.get("next", [])],
                               autodj=engine.autodj.status() if engine.autodj else None,
-                              match=engine.match_status())
+                              match=engine.match_status(), filter=engine.filter,
+                              tv_audio=({"listeners": engine.tv_audio.listeners(), "error": engine.tv_audio.error}
+                                        if getattr(engine, "tv_audio", None) else None))
                     return self._json(st)
                 if u.path == "/api/suggest":
                     st = engine.bridge.state()
-                    return self._json(engine.suggestions(st, refresh="refresh" in q))
+                    res = engine.suggestions(st, refresh="refresh" in q)
+                    return self._json({k: v for k, v in res.items() if k != "_pool"})
+                if u.path == "/api/audio/stream":
+                    return self._audio_stream()
                 if u.path == "/api/lyrics":
                     st = engine.bridge.state()
                     res = engine.lyrics.get(st.get("title", ""), st.get("artist", ""),
@@ -423,6 +533,8 @@ def make_handler(engine: Engine):
                     return self._json(engine.autodj.status())
                 if u.path == "/api/match":
                     return self._json(engine.set_match(bool(b.get("on"))))
+                if u.path == "/api/filter":
+                    return self._json({"filter": engine.set_filter(str(b.get("filter", "")))})
                 if u.path == "/api/room":
                     engine.bridge.set_room(b.get("name", ""))
                     remember_room(engine, b.get("name", ""))
@@ -457,6 +569,7 @@ def public_config(engine) -> dict:
     out["bpm_range"] = cfg.get("bpm_range") or BPM_RANGE_DEFAULT
     out["configured"] = True   # nothing to set up but Pear itself
     out["edition"] = "rebel"
+    out["tv_audio"] = bool(getattr(engine, "tv_audio", None))
     out["version"] = __version__
     return out
 
@@ -477,6 +590,23 @@ def save_config(engine, body: dict) -> dict:
         Path(path).write_text(json.dumps(cfg, indent=2), encoding="utf-8")
     engine.apply_config(cfg)
     return dict(public_config(engine), ok=True)
+
+
+FILTERS = ("all", "keep", "up", "down")
+
+
+def remember(engine, key: str, value):
+    """Keep a choice made in the deck for the next start (no rebuild)."""
+    cfg = getattr(engine, "cfg", None)
+    if cfg is None or cfg.get(key) == value:
+        return
+    cfg[key] = value
+    path = getattr(engine, "cfg_path", None)
+    if path:
+        try:
+            Path(path).write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+        except OSError as e:
+            log.warning("could not save %s: %s", key, e)
 
 
 def remember_room(engine, name: str):
@@ -513,6 +643,9 @@ def build(cfg: dict, demo: bool = False, cfg_path: Path | None = None):
     engine.apply_config(cfg, force_demo=demo)
     engine.autodj = AutoDJ(engine, str(cfg.get("autodj", "end")), int(cfg.get("autodj_lead_seconds", 25)))
     engine.autodj.start()
+    # Pear's sound for the TV: only where VibeDeck runs next to Pear on Windows
+    local = str(cfg.get("pear_host", "127.0.0.1")) in ("127.0.0.1", "localhost", "::1")
+    engine.tv_audio = tv_audio.AudioHub() if (local and not engine.demo and tv_audio.available()) else None
     srv = ThreadingHTTPServer((cfg["host"], int(cfg["port"])), make_handler(engine))
     srv.daemon_threads = True
     return engine, srv

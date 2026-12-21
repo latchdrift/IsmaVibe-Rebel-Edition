@@ -115,7 +115,8 @@ class AutoDJ:
         if len(self._done_for) > 500:
             self._done_for = set(list(self._done_for)[-200:])
         if not pick:
-            self.last_error = "Auto-DJ: no suggestion available for this song"
+            if "same kind of music" not in self.last_error:
+                self.last_error = "Auto-DJ: no suggestion available for this song"
             return
 
         mode = "next" if self.mode == "always" else "end"
@@ -136,7 +137,12 @@ class AutoDJ:
             in_queue = set(self.engine.bridge.queue_ids())
         except Exception:  # noqa: BLE001
             in_queue = set()
-        items = [i for i in res.get("items", []) if i.get("id") and i["id"] not in in_queue]
+        seen, items = set(), []
+        for i in list(res.get("items") or []) + list(res.get("_pool") or []):
+            if i.get("id") and i["id"] not in in_queue and i["id"] not in seen:
+                seen.add(i["id"])
+                items.append(i)
+        self.last_error = ""
         if not items:
             return None
         avoid = {st.get("artist", "").lower(), *self._recent_artists}
@@ -144,10 +150,27 @@ class AutoDJ:
         def ok(i):
             return i.get("artist", "").lower() not in avoid
 
-        # prefer same energy, then anything, always skipping repeated artists
-        for pool in ([i for i in items if ok(i) and i.get("energy") in ("same", None)],
-                     [i for i in items if ok(i)],
-                     items):
+        def same(i):
+            return i.get("energy") in ("same", None)
+
+        keep_genre = getattr(self.engine, "filter", "all") == "keep" and \
+            bool((res.get("current") or {}).get("family"))
+        if keep_genre:
+            # "Mantener": never jump to another kind of music. Same family or a
+            # neighbour first, then songs whose genre isn't known yet, and only
+            # as a last resort the same artist again (same genre for sure).
+            fits = [i for i in items if (i.get("gfit") or 0) >= 0.7]
+            unknown = [i for i in items if i.get("gfit") is None]
+            pools = ([i for i in fits if ok(i) and same(i)], [i for i in fits if ok(i)],
+                     [i for i in unknown if ok(i) and same(i)], [i for i in unknown if ok(i)],
+                     [i for i in fits if same(i)], fits)
+        else:
+            # prefer same energy, then anything, always skipping repeated artists
+            pools = ([i for i in items if ok(i) and same(i)], [i for i in items if ok(i)], items)
+        for pool in pools:
             if pool:
-                return max(pool, key=lambda i: i.get("match") or 0)
+                return max(pool, key=lambda i: (i.get("gfit") or 0, i.get("match") or 0) if keep_genre
+                           else (i.get("match") or 0))
+        if keep_genre:
+            self.last_error = "Auto-DJ: nothing in the same kind of music for this song"
         return None
