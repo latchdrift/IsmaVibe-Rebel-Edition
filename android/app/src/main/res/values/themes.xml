@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VibeDeck" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/vd_bg</item>
+        <item name="android:statusBarColor">@color/vd_bg</item>
+        <item name="android:navigationBarColor">@color/vd_bg</item>
+    </style>
+    <color name="vd_bg">#0B0B10</color>
+    <color name="vd_accent">#FF3D7F</color>
+</resources>

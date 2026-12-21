@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 — the TV app
+
+- **Android app for TVs, tablets and phones.** A small console app (no server inside: Pear Desktop runs on the PC). It finds the PC running VibeDeck on the home Wi-Fi by itself, remembers it and shows the console full screen, with the TV remote. If it can't find it, it asks for the address once ("From the tablet" in the PC's window). Shows up in the Android TV launcher with its own banner, works on 32-bit TVs, starts a fresh page if the TV freezes it, and reconnects on its own when the PC comes back.
+- **The PC answers the TV app.** VibeDeck listens for the app's "who's there?" on the local network (UDP port 47800) and answers with its address. Nothing else is answered and nothing leaves the network.
+
 ## 0.1.0 — first Rebel release
 
 VibeDeck for people who listen on YouTube Music, built on the engine of [VibeDeck for Sonos](https://github.com/latchdrift/Sonos-VibeDeck) 0.8.2. Thanks to [SERRAFON](https://github.com/SERRAFON) for the first tip about Pear Desktop.

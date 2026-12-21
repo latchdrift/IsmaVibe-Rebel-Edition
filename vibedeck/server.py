@@ -532,6 +532,9 @@ def run(cfg: dict, demo: bool = False, cfg_path: Path | None = None):
     except OSError:
         pass
     print(f"  Auto-DJ: {engine.autodj.mode}")
+    from . import discovery
+    if discovery.start(int(cfg["port"])):
+        print("  TV app: finds this PC by itself on your Wi-Fi")
     print("  Ctrl+C to stop\n")
     try:
         srv.serve_forever()

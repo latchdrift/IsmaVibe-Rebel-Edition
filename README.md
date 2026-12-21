@@ -55,6 +55,10 @@ VibeDeck never plays or downloads YouTube audio. It only tells Pear Desktop what
 
 Try it without anything installed: `python -m vibedeck --demo`.
 
+## On the TV (Android TV, tablets, phones)
+
+Install **VibeDeck Rebel** from the [latest release](https://github.com/latchdrift/VibeDeck-Rebel-Edition/releases/latest) (`VibeDeck-Rebel-vX.Y.Z.apk`), or add this repo to [Obtainium](https://github.com/ImranR98/Obtainium) for updates. Open it with VibeDeck running on the PC: it finds the PC on your Wi-Fi by itself. If it doesn't (some routers block it), type the "From the tablet" address shown in the PC's window. LG and Samsung TVs without Android can open that address in their browser.
+
 ## Config (`config.json`)
 
 | Key | What |
@@ -106,6 +110,8 @@ Idea, design and decisions by latchdrift, with AI as a coding copilot.
 3. Instala [Python 3.11+](https://www.python.org/downloads/), baja este repo y corre `scripts\start-windows.bat`.
 4. Pear te pregunta si permites a VibeDeck: dale **Permitir** (una sola vez).
 5. Abre la dirección "From the tablet" en el navegador de tu tablet, celular o TV.
+
+**En el TV:** instala **VibeDeck Rebel** desde el [último release](https://github.com/latchdrift/VibeDeck-Rebel-Edition/releases/latest) (`VibeDeck-Rebel-vX.Y.Z.apk`). Ábrela con VibeDeck corriendo en el PC: encuentra el PC sola en tu Wi-Fi. Si no lo encuentra, escribe la dirección "From the tablet" que muestra la ventana del PC.
 
 **Qué hace:** lo mismo que VibeDeck para Sonos. Sugerencias desde la radio de YouTube Music con puntaje de vibra, cola con *Poner después de esta*, *Sonar ya* y *Al final*, Auto-DJ (*Siempre* por defecto, respetando lo que encole la gente), género y subgéneros, modo letra, modo noche, guía rápida y manejo con el control del TV.
 

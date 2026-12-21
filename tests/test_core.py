@@ -714,3 +714,16 @@ def test_old_failed_estimate_is_listened_again():
     assert f.has_estimate(t)
     f._cache["est:" + key] = {"bpm": 120.0, "camelot": "8A", "t": 0, "v": 2}
     assert f.has_estimate(t)
+
+
+def test_tv_discovery_answer():
+    import socket, time
+    from vibedeck import discovery
+    assert discovery.answer(b"VIBEDECK?", 5000, "PC-Isma") == b"VIBEDECK 5000 PC-Isma"
+    assert discovery.answer(b"hello", 5000, "x") is None
+    discovery.PORT = 47899                     # a free port for the test
+    assert discovery.start(5001, "Sala")
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.settimeout(2)
+    s.sendto(b"VIBEDECK?", ("127.0.0.1", 47899))
+    assert s.recvfrom(64)[0] == b"VIBEDECK 5001 Sala"
