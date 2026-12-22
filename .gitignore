@@ -12,3 +12,9 @@ vibedeck-features.json
 vibedeck-features.tmp
 vibedeck-lyrics.json
 vibedeck-genres.json
+
+# artist card cache
+vibedeck-artists.json
+
+# install number for the active-user count
+vibedeck-id.json
