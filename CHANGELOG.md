@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2
+
+- **DJ mode has a new button:** a record with a lightning bolt in the middle (people thought the headphones meant "put your headphones on").
+- **Band easter eggs.** Some bands make the DJ do something special. The first one is **Metallica**: the whole DJ screen turns into a dark graveyard of our own design (pale moon, bats, fog, a field of old tombstones, one of them LATCHDRIFT's with a zombie hand coming out of the ground to the beat), the DJ gets a gloomy look with candles on his booth, and he throws horns, points at you and gives an OK sign. Bits messages announce *"The DJ is now in (song) mode"* and, about 30% in, *"The DJ feels inspired by this one"*. More bands can be added with one line each.
+- Messages in DJ mode now wait their turn, with a short pause between them, so they never cover each other.
+- Performance: same as DJ mode. Everything is drawn in the same tiny canvas, about 4 times a second, no network.
+
 ## 0.6.1
 
 - **Active-user count.** Once every 24 hours, VibeDeck sends one tiny signal so we can know how many people are really using it. It carries only a random install number (made the first time VibeDeck runs, it says nothing about you), the edition and the version. No personal information, no songs, no history, no cookies. It goes to [GoatCounter](https://www.goatcounter.com), an open-source counter that doesn't store IP addresses, set up to keep nothing else (no browser, screen, country or language). Demo mode sends nothing. Details in the README.

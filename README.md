@@ -31,7 +31,7 @@ Have Sonos speakers and TIDAL? Use the original: [VibeDeck for Sonos](https://gi
 - Suggests what comes next from the song's YouTube Music radio, and gives each one a **vibe** score from 0 to 100 that mixes **BPM** (half and double time count), **key** on the Camelot wheel DJs use, and YouTube Music's own ranking. BPM comes from Deezer and GetSongBPM, key from [GetSongBPM](https://getsongbpm.com) (free key). When no database knows a song, **manual matching** listens to its 30-second preview and estimates them.
 - The closer to the center record, the better the vibe. Energy filter: **All**, **Keep ⇔**, **Up ⇧**, **Down ⇩**. **Keep** also stays in the same kind of music or a close one (rock with metal, salsa with merengue; never rock to salsa or country), and Auto-DJ follows it too.
 - **Country.** Pick a country and only its artists show, searched across the song's whole radio (not just the records on screen). Auto-DJ gives them priority and, if there are none, keeps the music going with the rest. The playing artist's country shows as a flag next to BPM and key.
-- **DJ mode (🎧).** A pixel DJ fills the screen and plays the music for you: put on one song and he keeps the vibe going, moving to each song's beat, with the BPM, key, time and your city in the corner.
+- **DJ mode (⚡).** A pixel DJ fills the screen and plays the music for you: put on one song and he keeps the vibe going, moving to each song's beat, with the BPM, key, time and your city in the corner. Some bands hide a surprise.
 - **Artist info (ⓘ).** Tap the *i* next to who's playing: members (Wikidata) and a short review from Wikipedia, with the link to the article.
 - **Spanish or English.** Each screen follows its device's language, or pick one in *Temas → Idioma*.
 - **Temas (Styles and Colors).** One button with two sections: three layouts for the records (*Original* around the turntable, *Row* below a bigger turntable, *List* in a column) and five palettes for the whole room: Original, Ocean, Fire, Emerald and **To the beat**, where each song takes the color of its key on the Camelot wheel and the background light pulses on its BPM. Each screen remembers its choice.
@@ -134,7 +134,7 @@ Idea, design and decisions by latchdrift, with AI as a coding copilot.
 
 **Temas (Estilos y Colores):** un solo botón con tres acomodos de los discos (Original, Fila y Lista) y cinco paletas, incluida *Al ritmo de la música*, que da a cada canción el color de su tonalidad y hace latir el fondo con sus BPM. Los diseñó y programó [SERRAFON](https://github.com/SERRAFON).
 
-**Modo DJ (🎧):** un DJ en pixeles llena la pantalla y pone la música por ti: pon una canción y él sigue con esa vibra, moviéndose al ritmo de cada canción, con BPM, tonalidad, la hora y tu ciudad en la esquina.
+**Modo DJ (⚡):** un DJ en pixeles llena la pantalla y pone la música por ti: pon una canción y él sigue con esa vibra, moviéndose al ritmo de cada canción, con BPM, tonalidad, la hora y tu ciudad en la esquina. Algunas bandas esconden una sorpresa.
 
 **Info del artista (ⓘ):** toca la *i* junto a quien suena: integrantes (Wikidata) y una breve reseña de Wikipedia, con el enlace al artículo.
 

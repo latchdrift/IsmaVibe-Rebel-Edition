@@ -67,10 +67,10 @@
   const TXT = {
     "Modo DJ": "DJ mode", "Modo DJ: el DJ pone la música por ti": "DJ mode: the DJ plays the music for you", "Salir del Modo DJ": "Leave DJ mode",
     "Pon una canción y el DJ sigue con esa vibra": "Play one song and the DJ takes it from there",
-    "🎧 Pon una canción y el DJ sigue con esa vibra": "🎧 Play one song and the DJ takes it from there",
-    "🎧 El DJ toma el control: sigue la vibra de lo que suena": "🎧 The DJ takes over: following the vibe of what's playing",
+    "⚡ Pon una canción y el DJ sigue con esa vibra": "⚡ Play one song and the DJ takes it from there",
+    "⚡ El DJ toma el control: sigue la vibra de lo que suena": "⚡ The DJ takes over: following the vibe of what's playing",
     "El DJ toma el control: sigue la vibra de lo que suena": "The DJ takes over: following the vibe of what's playing",
-    "🎧 Saliste del Modo DJ": "🎧 You left DJ mode",
+    "⚡ Saliste del Modo DJ": "⚡ You left DJ mode",
     // header, controls, menus
     "Conectando…": "Connecting…", "Reconectando…": "Reconnecting…", "Zona": "Zone", "Auto-DJ apagado": "Auto-DJ off",
     "Apagado": "Off", "Siempre": "Always", "Auto-DJ al final de la cola": "Auto-DJ at the end of the queue", "Auto-DJ siempre": "Auto-DJ always",
@@ -165,7 +165,7 @@
   const PAT = [
     [/^(.*)Solo artistas de (.+)$/, "$1Only artists from $2"],
     [/^✓ Agregada en el puesto (\d+)(.*)$/, "✓ Added at position $1$2"],
-    [/^🎧 Auto-DJ agregó: (.*)$/, "🎧 Auto-DJ added: $1"],
+    [/^⚡ Auto-DJ agregó: (.*)$/, "⚡ Auto-DJ added: $1"],
     [/^No se pudo agregar: (.*)$/, "Couldn't add: $1"], [/^No se pudo cambiar Auto-DJ: (.*)$/, "Couldn't change Auto-DJ: $1"],
     [/^No se pudo: (.*)$/, "Couldn't: $1"], [/^No se pudo leer la cola \((.*)\)$/, "Couldn't read the queue ($1)"],
     [/^No se pudo guardar: (.*)$/, "Couldn't save: $1"], [/^No se pudo leer la configuración: (.*)$/, "Couldn't read the settings: $1"],

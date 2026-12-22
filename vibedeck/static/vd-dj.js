@@ -41,7 +41,8 @@
 #djx{position:absolute;top:calc(max(3vh,14px) + var(--sc,4px) * 21);right:max(1.6vw,10px);width:44px;height:44px;border-radius:50%;font-size:20px;
   border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;opacity:.35;transition:opacity .3s}
 #djx:hover,#djx:focus{opacity:1}
-html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
+html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
+#djm.gloom{--a1:112 140 112;--a2:46 47 52;--a3:150 156 148;background:#060607}`;
   document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
   document.body.insertAdjacentHTML("beforeend",
     `<div id="djm" role="dialog" aria-label="Modo DJ"><canvas id="djcv"></canvas>
@@ -91,7 +92,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
 
   /* ---------- colors from the chosen theme ---------- */
   function readColors(){
-    const s = getComputedStyle(document.documentElement);
+    const s = getComputedStyle(root);                     // the DJ screen: a gloomy scene overrides the theme here
     const rgb = v => (s.getPropertyValue(v).trim().split(/[\s,]+/).map(Number).filter(n => !isNaN(n)));
     const a1 = rgb("--a1"), a2 = rgb("--a2"), a3 = rgb("--a3");
     const ok = a => a.length >= 3 ? a.slice(0, 3) : null;
@@ -125,7 +126,10 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
     }
   }
   const FONT = {V:["10001","10001","01010","01010","00100"], I:["111","010","010","010","111"], B:["110","101","110","101","110"],
-    E:["111","100","110","100","111"], D:["110","101","101","101","110"], C:["011","100","100","100","011"], K:["101","101","110","101","101"]};
+    E:["111","100","110","100","111"], D:["110","101","101","101","110"], C:["011","100","100","100","011"], K:["101","101","110","101","101"],
+    L:["100","100","100","100","111"], A:["010","101","111","101","101"], T:["111","010","010","010","010"],
+    H:["101","101","111","101","101"], R:["110","101","110","101","101"], F:["111","100","110","100","100"],
+    P:["110","101","110","100","100"]};
   const textW = s => [...s].reduce((w, ch) => w + (FONT[ch] ? FONT[ch][0].length + 1 : 0), -1);
   function text(s, x, y, c){
     [...s].forEach(ch => { const g = FONT[ch] || []; g.forEach((row, r) => [...row].forEach((b, j) => { if (b === "1") P(x + j, y + r, 1, 1, c); })); x += (g[0] || "").length + 1; });
@@ -143,11 +147,51 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
     hands:   [{l:Lup, r:Rup, n:0}, {l:Lmid, r:Rmid, n:1}],
     point:   [{l:Ld, r:Rpt, n:0}, {l:Ld, r:Rpt2, n:1}],
   };
+  // easter-egg moves: the right hand becomes a bigger sprite (h) so the gesture reads
+  const Rhorn = [13, -41], Rhorn2 = [15, -38], Rfront = [7, -15], Rok = [10, -27];
+  Object.assign(MOVES, {
+    horns:    [{l:Ld, r:Rhorn, h:"horns", n:0}, {l:Ld2, r:Rhorn2, h:"horns", n:1, s:-1}],
+    pointyou: [{l:Ld, r:Rfront, h:"point", n:0}, {l:Ld, r:Rfront, h:"point", n:1, push:1}],
+    okay:     [{l:Ld, r:Rok, h:"okay", n:0}, {l:Ld, r:Rok, h:"okay", n:1}],
+  });
+  // hand sprites, anchored at their middle ("x" skin, "o" fingertip shine)
+  const HANDS = {
+    horns: ["x...x", "x...x", "xxxxx", "xxxxx", "xxxxx", ".xxx."],
+    point: [".xxx.", "xxxxx", "xxoxx", "xxxxx", ".xxx."],
+    okay:  ["...xxx", "...xxx", ".xxxxx", "x.xxxx", ".xxxx.", "..xx.."],
+  };
+  function sprite(name, x, y, skin){
+    const g = HANDS[name], w = g[0].length, h = g.length;
+    g.forEach((row, r) => [...row].forEach((b, j) => {
+      if (b !== ".") P(x - (w >> 1) + j, y - (h >> 1) + r, 1, 1, b === "o" ? "#fff2e0" : skin);
+    }));
+  }
+
+  /* ---------- easter eggs: a band, its moves and its scene ----------
+     To add a band: one more entry. moves are names in MOVES, scene a name in SCENES. */
+  const EGGS = [
+    {band: /\bmetallica\b/i, moves: ["horns", "pointyou", "okay"], scene: "graveyard"},
+  ];
+  let egg = null, eggSong = "", eggInspired = "";
+  const eggFor = artist => EGGS.find(e => e.band.test(artist || "")) || null;
+
   const IDLE = {l:Ld, r:Rm, n:0};
   // slow songs get calm moves, fast ones get the party moves
   const ROUTINE = bpm => bpm && bpm < 96 ? ["groove", "listen", "groove", "fader"]
     : bpm >= 124 ? ["scratch", "hands", "groove", "point", "scratch", "hands", "listen", "fader"]
     : ["groove", "scratch", "listen", "point", "groove", "fader"];
+  function routine(){
+    const base = ROUTINE(lastBpm);
+    if (!egg) return base;
+    const out = [];
+    base.forEach((m, i) => out.push(egg.moves[i % egg.moves.length], m));
+    return out;
+  }
+  const frame = (st, live) => {
+    if (!live) return IDLE;
+    const r = routine(), move = MOVES[r[Math.floor((st >> 1) / 8) % r.length]];
+    return move[st % move.length];
+  };
 
   /* ---------- the scene ---------- */
   function size(){
@@ -219,12 +263,17 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
 
   function draw(live){
     const half = step, beat = step >> 1, onBeat = live && (step & 1) === 0;
-    const bpm = lastBpm, routine = ROUTINE(bpm);
-    const move = MOVES[routine[Math.floor(beat / 8) % routine.length]];
-    const f = live ? move[half % move.length] : IDLE;
+    const f = frame(half, live);
     const cx = W >> 1, floorY = Math.min(H - 6, Math.round(H * .5 + 38)), top = floorY - 22;
 
-    // room
+    let front = null;                       // a scene can hand back something to draw in front of the DJ
+    if (egg && SCENES[egg.scene]) front = SCENES[egg.scene](cx, floorY, top, live, beat, onBeat);
+    else room(cx, floorY, top, live, beat, onBeat);
+    dj(f, cx, floorY, top, live, beat, onBeat);
+    if (typeof front === "function") front();
+  }
+
+  function room(cx, floorY, top, live, beat, onBeat){
     P(0, 0, W, H, "#07070b");
     // lights on the back wall: they blink to the beat
     const n = Math.round(W * (floorY - 4) / 70);
@@ -256,23 +305,38 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
       P(sx + 3 - k, floorY - 15 - k, 7 + 2 * k, 7 + 2 * k, "#2b2834"); P(sx + 5, floorY - 13, 3, 3, onBeat ? col.a1 : col.a1d);
     });
 
+  }
+
+  function dj(f, cx, floorY, top, live, beat, onBeat){
+    const gl = root.classList.contains("gloom");
+    const skin = gl ? "#a3a89f" : "#c98b5f", neck = gl ? "#8d9289" : "#b97a50", hair = gl ? "#0b0b0d" : "#24180f";
+    const mouth = gl ? (onBeat ? "#4a4d48" : "#5c605a") : (onBeat ? "#7a3f2a" : "#8e5236");
+    const booth = gl ? "#101013" : "#18161f", boothTop = gl ? "#1d1d22" : "#2a2733";
     // the DJ (body first: the table covers the waist)
     const hy = top - 28 + (f.n || 0);
     P(cx - 8, top - 14, 17, 17, col.a2);                    // shirt
     P(cx - 8, top - 14, 17, 1, col.a3d);
     P(cx - 1, top - 10, 3, 3, col.a3);                      // a tiny badge on the shirt
-    P(cx - 2, top - 16, 5, 2, "#b97a50");                   // neck
-    P(cx - 5, hy, 11, 11, "#c98b5f");                       // head
-    P(cx - 5, hy, 11, 3, "#24180f"); P(cx - 5, hy + 3, 1, 2, "#24180f"); P(cx + 5, hy + 3, 1, 2, "#24180f");   // hair
+    P(cx - 2, top - 16, 5, 2, neck);                        // neck
+    P(cx - 5, hy, 11, 11, skin);                            // head
+    P(cx - 5, hy, 11, 3, hair); P(cx - 5, hy + 3, 1, 2, hair); P(cx + 5, hy + 3, 1, 2, hair);   // hair
     P(cx - 4, hy + 4, 4, 2, "#0b0b0f"); P(cx + 1, hy + 4, 4, 2, "#0b0b0f"); P(cx, hy + 4, 1, 1, "#0b0b0f");     // shades
     P(cx - 3, hy + 4, 1, 1, col.a3);                        // glint
-    P(cx - 1, hy + 8, 3, 1, onBeat ? "#7a3f2a" : "#8e5236");  // mouth
+    P(cx - 1, hy + 8, 3, 1, mouth);                         // mouth
     P(cx - 4, hy - 1, 9, 1, col.a1); P(cx - 5, hy, 1, 2, col.a1); P(cx + 5, hy, 1, 2, col.a1);   // headphones band
     P(cx - 7, hy + 3, 2, 5, col.a1d); P(cx + 6, hy + 3, 2, 5, col.a1d);                           // ear cups
 
     // the booth with two turntables and the mixer
-    P(cx - 34, top, 69, floorY - top, "#18161f");
-    P(cx - 34, top, 69, 3, "#2a2733"); P(cx - 34, top + 3, 69, 1, col.a2d);
+    P(cx - 34, top, 69, floorY - top, booth);
+    P(cx - 34, top, 69, 3, boothTop); P(cx - 34, top + 3, 69, 1, col.a2d);
+    if (gl){                                                // cracks, and two candles that flicker
+      line(cx - 30, top + 6, cx - 26, top + 12, 1, "#1c1c21"); line(cx + 24, top + 14, cx + 29, top + 9, 1, "#1c1c21");
+      [cx - 33, cx + 31].forEach((x, i) => {
+        P(x, top - 5, 2, 5, "#7d7a70");
+        const fl = live ? hash(i, step) : .5;
+        P(x, top - 7 - (fl > .6 ? 1 : 0), 2, 2, fl > .3 ? "#d8b25a" : "#b78a3c"); P(x + (fl > .5 ? 1 : 0), top - 8 - (fl > .6 ? 1 : 0), 1, 1, "#f1dc9a");
+      });
+    }
     text("VIBEDECK", cx - (textW("VIBEDECK") >> 1), top + 8, live ? col.a1 : col.a1d);
     for (let i = 0; i < 11; i++) P(cx - 30 + i * 6, floorY - 4, 4, 1, live && (i + beat) % 3 === 0 ? col.a3 : "#2b2834");
     const ring = [[-8, 0], [-6, -1], [0, -1], [6, -1], [8, 0], [6, 1], [0, 1], [-6, 1]];
@@ -292,10 +356,102 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
       const hx = cx + h[0], hyy = top + h[1] + (h === Rear ? f.n || 0 : 0);
       const ex = (sh[0] + hx) / 2 + side * (h[1] < -20 ? 4 : 3), ey = (sh[1] + hyy) / 2 + (h[1] < -20 ? 0 : 2);
       line(sh[0], sh[1], ex, ey, 3, col.a2);
-      line(ex, ey, hx, hyy, 2, "#c98b5f");
-      P(hx - 1, hyy - 1, 3, 3, "#c98b5f");
+      line(ex, ey, hx, hyy, 2, skin);
+      if (side === 1 && f.h){
+        sprite(f.h, hx, hyy, skin);
+        if (f.push) [[-4, 0], [4, 0], [0, -4], [0, 4]].forEach(([dx, dy]) => P(hx + dx, hyy + dy, 1, 1, col.a3));   // a little "pow" when pointing
+      } else P(hx - 1, hyy - 1, 3, 3, skin);
     });
   }
+
+  /* ---------- easter-egg scenes ---------- */
+  const SCENES = {
+    // an original night graveyard: big moon, bats, fog, a few tombstones, a dead tree,
+    // and LATCHDRIFT's own tombstone with a hand coming out to the beat
+    graveyard(cx, floorY, top, live, beat, onBeat){
+      for (let y = 0; y < H; y += 3) { const v = 6 + y / 9 | 0; P(0, y, W, 3, `rgb(${v},${v + 1},${v + 2})`); }   // near-black sky
+      for (let i = 0, n = W * floorY / 220 | 0; i < n; i++){                                                  // a few dim stars
+        const x = hash(i, 11) * W | 0, y = hash(i, 5) * (floorY - 30) | 0;
+        P(x, y, 1, 1, live && hash(i, beat) < .08 ? "rgba(220,224,220,.7)" : "rgba(200,204,200,.22)");
+      }
+      const mx = Math.round(W * .78), my = Math.round(floorY * .25), mr = 10;                                 // a pale moon
+      for (let y = -mr; y <= mr; y++){ const w = Math.round(Math.sqrt(mr * mr - y * y)); P(mx - w, my + y, 2 * w + 1, 1, "#8d8f8a"); }
+      [[-3, -2, 2], [4, 3, 2], [-1, 5, 1]].forEach(([x, y, r]) => P(mx + x - r, my + y - r, 2 * r, 2 * r, "#7a7c77"));
+      const drift = live ? beat : 0;                                                                         // clouds crossing it
+      [[0, -2, 30], [22, 4, 26], [48, -6, 22]].forEach(([o, dy, w]) => {
+        const x = ((o + drift) % (W + 60)) - 30 + (mx - W * .5 | 0);
+        P(x, my + dy, w, 2, "#121316"); P(x + 4, my + dy - 1, w - 8, 1, "#121316");
+      });
+      for (let b = 0; b < 3; b++){                                                                            // bats
+        const x = W - ((beat * 2 + b * 47) % (W + 20)) + 10, y = Math.round(floorY * (.15 + b * .1) + Math.sin(beat + b) * 2);
+        const up = live ? (beat + b) & 1 : 0;
+        P(x, y, 1, 1, "#000");
+        P(x - 2, y + (up ? -1 : 1), 2, 1, "#000"); P(x + 1, y + (up ? -1 : 1), 2, 1, "#000");
+      }
+      const hill = x => floorY - 8 - Math.round(3 * Math.sin(x / 19) + 2 * Math.sin(x / 7 + 1));
+      for (let x = 0; x < W; x++){ const hy = hill(x); P(x, hy, 1, H - hy, x % 11 === 0 ? "#0e0e11" : "#0b0b0d"); }
+      const tx = Math.round(W * .9), ty = hill(tx) + 2;                                                       // dead tree
+      line(tx, ty, tx, ty - 28, 3, "#050506"); line(tx, ty - 15, tx - 10, ty - 25, 2, "#050506");
+      line(tx, ty - 21, tx + 8, ty - 31, 2, "#050506"); line(tx - 6, ty - 20, tx - 9, ty - 29, 1, "#050506");
+
+      // the stones: scattered over the hill, all different (rounded, square, slanted, broken)
+      const stone = (x, y, w, h, kind, far) => {
+        const c = far ? "#24252a" : "#34353b", hi = far ? "#2c2d33" : "#43444b", dk = far ? "#1b1c20" : "#26272c";
+        const yy = kind === 2 ? y + 1 : y;
+        P(x, yy + 2, w, h - 2, c); P(x + 1, yy, w - 2, 2, kind === 1 ? "transparent" : c);
+        if (kind === 1) P(x, yy, w, 2, c);                                                               // square top
+        if (kind === 3){ P(x + w - 3, yy, 3, 3, "#0b0b0d"); P(x + w - 2, yy + 3, 2, 1, "#0b0b0d"); }   // broken corner
+        P(x + 1, yy + 2, 1, h - 3, hi); P(x + 2, yy + 4, w - 4, 1, dk);
+        if (kind === 2) P(x + w - 1, yy + 1, 1, h - 1, dk);                                             // slanted
+      };
+      const stones = [];
+      for (let i = 0, n = Math.max(6, W / 13 | 0); i < n; i++){
+        const x = Math.round((i + .3 + hash(i, 21) * .5) * W / n), far = hash(i, 9) < .45;
+        const w = far ? 6 + (hash(i, 3) * 4 | 0) : 8 + (hash(i, 4) * 7 | 0), h = far ? 6 + (hash(i, 6) * 4 | 0) : 9 + (hash(i, 7) * 7 | 0);
+        stones.push([x - (w >> 1), hill(x) - h + (far ? -2 : 2), w, h, hash(i, 13) * 4 | 0, far]);
+      }
+      stones.sort((a, b) => b[5] - a[5]).forEach(st => stone(...st));     // far ones first
+
+      // LATCHDRIFT's own stone: same grey, name carved small in two lines; left of the booth, or left on narrow screens
+      const sw = 25, sh = 19, wide = W >= 150;
+      const sx = wide ? Math.max(15, cx - 34 - sw - 4) : 15;          // room on its left for the hand
+      const sy = wide ? hill(sx + 12) - sh + 3 : Math.min(H - sh - 14, floorY + 8);
+      stone(sx, sy, sw, sh, 0, false);
+      text("LATCH", sx + 3, sy + 4, "#22232a"); text("DRIFT", sx + 3, sy + 11, "#22232a");
+      if (live && onBeat){ cx2.globalAlpha = .35; text("LATCH", sx + 3, sy + 4, col.a1); text("DRIFT", sx + 3, sy + 11, col.a1); cx2.globalAlpha = 1; }   // a faint glow on the beat
+
+      // the zombie hand: drawn bit by bit (outline, two greens, claws, a wound), out of a dirt mound
+      // by the stone's left side, in front of everything; it opens, claws, clenches and throws horns to the beat
+      const hx = sx - 12, gy = sy + sh + 2;                              // on the stone's left, away from the DJ
+      const ZC = {o: "#121a14", d: "#2d4a36", g: "#4c7c5c", l: "#78a785", r: "#6e1d20", s: "#2e2b34", t: "#423e4a"};
+      const ZH = {
+        open:  ["..o.o.o....", ".odododo...", ".olololo.o.", ".olololoolo", ".oggggggglo", ".ogggggggo.", "..ogggggo..", "..oggdggo..", "...ogggo..."],
+        claw:  ["...........", "..o.o.o....", ".odododo...", ".olololo.o.", ".ogggggoolo", ".ogggggggo.", "..ogggggo..", "..ogggggo..", "...ogggo..."],
+        fist:  ["...........", "...........", "...........", "..ooooo....", ".olllllooo.", ".ogdgdgglo.", ".ogggggggo.", "..ogggggo..", "...ogggo..."],
+        horns: [".o.....o...", "olo...olo..", "olo...olo..", "olooooolo..", "ogddddggoo.", "ogggggggglo", ".ogggggggo.", "..ogggggo..", "...ogggo..."],
+      };
+      const POSES = ["open", "claw", "fist", "horns"];
+      const pose = live ? POSES[beat & 3] : "claw";
+      const front = () => {
+        const arm = live ? (onBeat ? 9 : 7) : 2;                    // the forearm rises a little on each beat
+        const g = ZH[pose], x0 = hx, top0 = gy - arm - g.length;
+        const put = (row, y) => [...row].forEach((ch, c) => { if (ch !== ".") P(x0 + c, y, 1, 1, ZC[ch]); });
+        g.forEach((row, r) => put(row, top0 + r));
+        for (let r = 0; r < arm; r++){
+          const y = top0 + g.length + r;
+          put(r === 2 ? "...ogrgo..." : r >= arm - 3 ? "..otssst.." : r % 3 === 1 ? "...oglgo..." : "...ogggo...", y);   // forearm, wound, torn sleeve
+        }
+        // the dirt mound it comes out of
+        P(x0 - 1, gy - 2, 13, 2, "#3b2a1f"); P(x0 + 1, gy - 3, 9, 1, "#4a3527"); P(x0 - 3, gy, 17, 2, "#2c2018");
+        P(x0 + 2, gy - 3, 2, 1, "#5a4231"); P(x0 + 8, gy - 2, 2, 1, "#5a4231");
+      };
+      // thick fog rolling along the ground
+      cx2.globalAlpha = .14;
+      for (let i = 0; i < 8; i++){ const fx = ((i * 41 + (live ? beat * 2 : 0)) % (W + 70)) - 50; P(fx, floorY - 10 + (i % 4) * 4, 40 + (i % 3) * 16, 3, "#9a9ea0"); }
+      cx2.globalAlpha = 1;
+      return front;
+    },
+  };
 
   /* ---------- the beat clock ---------- */
   function loop(){
@@ -303,7 +459,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
     const s = song();
     if (!s.playing){ timer = null; draw(false); return; }   // music stopped: the DJ stands still
     step++;
-    const f = MOVES[ROUTINE(lastBpm)[Math.floor((step >> 1) / 8) % ROUTINE(lastBpm).length]][step % 2];
+    const f = frame(step, true);
     spin = (spin + ((f && f.s) || 2) + 8) & 7;
     draw(true);
     const ms = 30000 / (lastBpm || 100);                  // half a beat
@@ -312,7 +468,9 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
   }
   function kick(){ if (!timer && on){ nextAt = performance.now(); loop(); } }
 
-  let sayText = "", sayUntil = 0;
+  let sayText = "", sayUntil = 0, sayQ = [];
+  // messages wait their turn: each one shows 4.5 s, with 2.5 s of quiet before the next
+  const sayLater = text => sayQ.push(text);
   const T = m => (window.t ? window.t(m) : m);
   function corner(s){
     const big = Math.max(2, Math.round(SC * .45)), small = Math.max(2, Math.round(SC * .25));
@@ -364,6 +522,31 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
     if (s.title) banner(s.title, s.artist);
     root.classList.toggle("still", !s.playing);
     if (s.bpm) lastBpm = s.bpm;
+    const e = eggFor(s.artist);
+    // easter egg: each new song of the band gets its own announcement, in bits
+    if (e && s.title && s.title !== eggSong){
+      eggSong = s.title;
+      const t = s.title.length > 42 ? s.title.slice(0, 40) + "…" : s.title;
+      const msg = window.VDLANG === "en" ? `The DJ is now in ${t} mode` : `El DJ ahora está en modo ${t}`;
+      sayLater(msg);
+    }
+    // around 30% into the song, the DJ lets you know it's inspiring him
+    if (e && s.playing && eggSong && eggInspired !== eggSong){
+      const st0 = st(), dur = st0 && st0.duration;
+      const pos = typeof posBase !== "undefined" && typeof posAt !== "undefined" ? posBase + (performance.now() - posAt) / 1000 : 0;
+      if (dur > 20 && pos >= dur * .3 && pos < dur * .9){
+        eggInspired = eggSong;
+        const msg = window.VDLANG === "en" ? "The DJ feels inspired by this one" : "El DJ se siente inspirado con este tema";
+        sayLater(msg);
+      }
+    }
+    if (!e && eggSong){ eggSong = ""; sayQ = []; }
+    if (sayQ.length && Date.now() >= sayUntil + 2500){ sayText = sayQ.shift(); sayUntil = Date.now() + 4500; }
+    if (e !== egg){
+      egg = e; step = 0;
+      root.classList.toggle("gloom", !!(egg && egg.scene === "graveyard"));
+      readColors(); barKey = ""; draw(s.playing);
+    }
     if (tick.n++ % 3 === 0) readColors();
     if (s.playing !== lastPlaying){ lastPlaying = s.playing; if (s.playing) kick(); else draw(false); }
     tickT = setTimeout(tick, 1000);
@@ -408,7 +591,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}`;
     root.classList.remove("on");
     document.documentElement.classList.remove("djon");
     giveBack();
-    if (window.toast) toast("🎧 Saliste del Modo DJ");
+    if (window.toast) toast("⚡ Saliste del Modo DJ");
     const b = $("#djbtn"); if (b) b.focus({preventScroll: true});
     return true;
   }
