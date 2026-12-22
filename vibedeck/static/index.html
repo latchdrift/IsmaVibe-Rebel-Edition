@@ -400,8 +400,7 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     </div>
     <button class="ib" id="lyr" title="Letra de la canción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M18 17.5V5l3 1.2"/><circle cx="16" cy="17.5" r="2.5"/></svg></button>
     <button class="ib" id="tva" hidden title="Escuchar aquí: el sonido de Pear sale por este equipo (TV, tablet…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-    <button class="ib tx" id="lay" title="Estilos: cómo se acomodan los discos" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="3.5" r="1.6"/><circle cx="20" cy="9" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/><circle cx="6" cy="18.5" r="1.6"/><circle cx="4" cy="9" r="1.6"/></svg><span>Estilos</span></button>
-    <button class="ib tx" id="col" title="Colores del entorno" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg><span>Colores</span></button>
+    <button class="ib tx" id="temas" title="Temas: estilos (cómo se acomodan los discos) y colores del entorno" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg><span>Temas</span></button>
     <button class="ib" id="night" title="Modo noche: todo en escala de grises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="ib" id="help" title="Guía rápida: qué significa cada símbolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg></button>
     <button class="ib" id="refresh" title="Nuevas sugerencias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
@@ -524,10 +523,8 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
       <p><b>Modo letra</b>: el disco a la izquierda y la letra a la derecha, siguiendo la canción con la línea actual resaltada. Atrás o el mismo botón lo cierran.</p></div>
     <div class="gi"><div class="sym"><span class="chip">🔊</span></div>
       <p><b>Escuchar aquí</b>: el sonido de Pear sale también por este equipo (la TV, una tablet…), solo el de Pear, nada más del PC. Llega medio segundo después; baja el volumen del PC para no oírlo doble. Se recuerda en cada pantalla.</p></div>
-    <div class="gi"><div class="sym"><span class="chip">Estilos</span></div>
-      <p><b>Estilos</b>: <b>Original</b> (discos alrededor), <b>Fila</b> (disco grande y los demás en fila abajo) o <b>Lista</b> (los demás en columna a la derecha). Se recuerda en cada pantalla.</p></div>
-    <div class="gi"><div class="sym"><span class="chip">Colores</span></div>
-      <p><b>Colores</b>: Original, Océano, Fuego, Esmeralda o <b>Al ritmo de la música</b>, que da a cada canción el color de su tonalidad, late con su tempo y va cambiando mientras suena.</p></div>
+    <div class="gi"><div class="sym"><span class="chip">Temas</span></div>
+      <p><b>Temas</b>: dos secciones en un solo botón. <b>Estilos</b>: Original (discos alrededor), Fila (disco grande y los demás en fila abajo) o Lista (los demás en columna a la derecha). <b>Colores</b>: Original, Océano, Fuego, Esmeralda o <b>Al ritmo de la música</b>, que da a cada canción el color de su tonalidad, late con su tempo y va cambiando mientras suena. Se recuerda en cada pantalla.</p></div>
     <div class="gi"><div class="sym"><span class="chip">☾</span></div>
       <p><b>Modo noche</b>: todo en escala de grises, sin colores. Se recuerda en cada pantalla.</p></div>
     <div class="gi"><div class="sym"><span class="chip">⚙ ⛶</span></div>
@@ -553,17 +550,16 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     <button class="ghost" data-m="cancel">Cancelar</button>
   </div>
 </div></div>
-<div class="pop" id="laypop" role="menu" aria-label="Estilos">
-  <h5>Estilos</h5>
+<div class="pop" id="tempop" role="menu" aria-label="Temas"><div class="secs">
+<section><h5>Estilos</h5>
   <button class="opt" data-lay="orbit" role="menuitemradio"><svg class="pic" viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="23" cy="17" r="8"/><circle cx="23" cy="17" r="2" fill="currentColor"/><circle cx="23" cy="3.5" r="2.6"/><circle cx="35" cy="9" r="2.6"/><circle cx="35" cy="25" r="2.6"/><circle cx="23" cy="30.5" r="2.6"/><circle cx="11" cy="25" r="2.6"/><circle cx="11" cy="9" r="2.6"/></svg>
     <span><b>Original</b><small>El tocadiscos al centro, rodeado de discos</small></span><span class="ok">✓</span></button>
   <button class="opt" data-lay="row" role="menuitemradio"><svg class="pic" viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="23" cy="12" r="10"/><circle cx="23" cy="12" r="2.2" fill="currentColor"/><circle cx="5" cy="29" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="23" cy="29" r="3"/><circle cx="32" cy="29" r="3"/><circle cx="41" cy="29" r="3"/></svg>
     <span><b>Fila</b><small>Disco más grande y los demás en una fila abajo</small></span><span class="ok">✓</span></button>
   <button class="opt" data-lay="list" role="menuitemradio"><svg class="pic" viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14" cy="17" r="11"/><circle cx="14" cy="17" r="2.4" fill="currentColor"/><circle cx="32" cy="5" r="3"/><path d="M37 5h7"/><circle cx="32" cy="13" r="3"/><path d="M37 13h7"/><circle cx="32" cy="21" r="3"/><path d="M37 21h7"/><circle cx="32" cy="29" r="3"/><path d="M37 29h7"/></svg>
     <span><b>Lista</b><small>Disco a la izquierda y los demás en columna a la derecha</small></span><span class="ok">✓</span></button>
-</div>
-<div class="pop" id="colpop" role="menu" aria-label="Colores">
-  <h5>Colores</h5>
+</section>
+<section><h5>Colores</h5>
   <button class="opt" data-th="original" role="menuitemradio"><i class="sw" style="background:linear-gradient(135deg,#ff3d7f,#7c5cff)"></i>
     <span><b>Original</b><small>Rosa y morado</small></span><span class="ok">✓</span></button>
   <button class="opt" data-th="oceano" role="menuitemradio"><i class="sw" style="background:linear-gradient(135deg,#22d3ee,#3b82f6)"></i>
@@ -574,7 +570,8 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     <span><b>Esmeralda</b><small>Verde y aguamarina</small></span><span class="ok">✓</span></button>
   <button class="opt" data-th="musica" role="menuitemradio"><i class="sw" style="background:conic-gradient(#ff3d7f,#ff8a1f,#ffe14d,#34e89e,#22d3ee,#7c5cff,#ff3d7f)"></i>
     <span><b>Al ritmo de la música</b><small>El fondo cambia de color con cada canción y late con su tempo</small></span><span class="ok">✓</span></button>
-</div>
+</section>
+</div></div>
 <div id="toast"></div>
 
 <script>

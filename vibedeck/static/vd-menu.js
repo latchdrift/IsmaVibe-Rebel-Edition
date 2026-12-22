@@ -2,7 +2,7 @@
    ---------------------------------------------------------------
    Load after the page's main <script>. Uses from it: $, kbMode.
    A menu is a .pop element that opens under its header button.
-   VDMenu.open("#laypop", button)  toggles it
+   VDMenu.open("#tempop", button)  toggles it
    VDMenu.close(refocus)           closes any open menu, true if one was open
    VDMenu.isOpen()                 the open .pop element, or null
    The page's layer() returns VDMenu.isOpen() first, so the remote's
@@ -27,20 +27,25 @@
     const r = btn.getBoundingClientRect();
     p.classList.add("on"); btn.classList.add("on");
     p.style.top = r.bottom + 8 + "px";
+    p.style.maxHeight = Math.max(160, innerHeight - r.bottom - 16) + "px";   // scrolls on short screens
     p.style.left = Math.max(8, Math.min(r.right - p.offsetWidth, innerWidth - p.offsetWidth - 8)) + "px";
     from = btn;
     if (kbMode) (p.querySelector(".opt.on") || p.querySelector(".opt")).focus();
   }
 
-  // a menu button: opens its menu; picking an option calls pick(value) and closes it
-  function wire(btnSel, popSel, attr, pick){
-    $(btnSel).onclick = e => { e.stopPropagation(); open(popSel, $(btnSel)); };
-    $(popSel).onclick = e => {
+  // a menu button: opens its menu; picking an option calls pick(value).
+  // Several sections can share one menu (Temas: Estilos + Colores): each
+  // one only answers to options with its own data attribute. keepOpen
+  // leaves the menu open so both sections can be set in one go.
+  function wire(btnSel, popSel, attr, pick, keepOpen){
+    const btn = $(btnSel), pop = $(popSel);
+    btn.onclick = e => { e.stopPropagation(); open(popSel, btn); };
+    pop.addEventListener("click", e => {
       const b = e.target.closest(".opt");
-      if (!b) return;
+      if (!b || b.dataset[attr] === undefined) return;
       pick(b.dataset[attr]);
-      close(true);
-    };
+      if (!keepOpen) close(true);
+    });
   }
 
   document.addEventListener("click", e => { if (!e.target.closest(".pop")) close(false); });

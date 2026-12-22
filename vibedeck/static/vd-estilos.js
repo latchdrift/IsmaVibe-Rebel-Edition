@@ -95,12 +95,12 @@
     if (!NAMES[l]) l = "orbit";
     LAY = l;
     try { localStorage.setItem("vdLayout", l); } catch(e){}
-    document.querySelectorAll("#laypop .opt").forEach(b => b.classList.toggle("on", b.dataset.lay === l));
+    document.querySelectorAll(".opt[data-lay]").forEach(b => b.classList.toggle("on", b.dataset.lay === l));
     window.layout();                              // the page's layout(): it keeps lyrics mode as it is
     if (tell) toast(NAMES[l]);
   }
 
   window.VDEstilos = {layout, set, current: () => LAY};
-  VDMenu.wire("#lay", "#laypop", "lay", l => set(l, true));
+  VDMenu.wire("#temas", "#tempop", "lay", l => set(l, true), true);   // section "Estilos" of the Temas menu
   set(LAY, false);
 })();

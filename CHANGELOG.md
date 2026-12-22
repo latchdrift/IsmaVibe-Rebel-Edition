@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- **Temas: one button for Styles and Colors.** The two header buttons are now a single **Temas** button. It opens one menu with two sections, *Estilos* and *Colores*: side by side on wide screens and one under the other on phones. The menu stays open so you can pick both in one go; tap outside or press Back to close it. It also frees one spot in the header.
+- Performance: none.
+
 ## 0.5.0
 
 - **Styles and Colors, by [SERRAFON](https://github.com/SERRAFON).** Two new buttons in the header:

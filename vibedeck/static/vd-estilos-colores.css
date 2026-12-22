@@ -33,6 +33,11 @@ html.night #tint{display:none}
 .ib.tx.on{background:linear-gradient(90deg,rgb(var(--a1) / .28),rgb(var(--a2) / .22));border-color:rgb(var(--a3) / .35)}
 @media (max-width:560px){ .ib.tx span{display:none} .ib.tx{width:40px;padding:0;justify-content:center} }
 /* little menus that open under their button */
+/* Temas: Estilos and Colores side by side on wide screens, one under the other on narrow ones */
+#tempop{width:min(660px,94vw);overflow:auto}
+#tempop .secs{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+#tempop section + section{border-left:1px solid var(--line);padding-left:12px}
+@media (max-width:700px){ #tempop .secs{grid-template-columns:1fr} #tempop section + section{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:6px} }
 .pop{position:fixed;z-index:14;display:none;width:min(300px,92vw);padding:10px;border-radius:18px;
   background:rgba(18,18,26,.97);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.6);animation:popin .16s ease-out}
 .pop.on{display:block}

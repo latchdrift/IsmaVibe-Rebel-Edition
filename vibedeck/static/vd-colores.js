@@ -31,7 +31,7 @@
     if (th === "original") delete html.dataset.theme; else html.dataset.theme = th;
     if (th !== "musica") VARS.forEach(v => html.style.removeProperty(v));
     try { localStorage.setItem("vdTheme", th); } catch(e){}
-    document.querySelectorAll("#colpop .opt").forEach(b => b.classList.toggle("on", b.dataset.th === th));
+    document.querySelectorAll(".opt[data-th]").forEach(b => b.classList.toggle("on", b.dataset.th === th));
     if (tell && html.classList.contains("night")) setNight(false);       // picking a color ends night mode
     mus.key = null; music();
     if (tell) toast("🎨 " + NAMES[th] + (th === "musica" ? " · cambia con cada canción y su tempo" : ""), th === "musica" ? 3600 : 2200);
@@ -88,6 +88,6 @@
     onSong: () => { if (THEME === "musica") music(); },
     onNight: () => { if (THEME === "musica"){ mus.key = null; music(); } },
   };
-  VDMenu.wire("#col", "#colpop", "th", th => set(th, true));
+  VDMenu.wire("#temas", "#tempop", "th", th => set(th, true), true);   // section "Colores" of the Temas menu
   set(THEME, false);
 })();
