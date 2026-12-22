@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b10">
 <meta name="mobile-web-app-capable" content="yes">
+<!-- iPhone / iPad: "Agregar a inicio" in Safari opens VibeDeck like an app, with its own icon -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VibeDeck">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg">
 <title>VibeDeck Rebel Edition</title>
+<link rel="stylesheet" href="/static/vd-estilos-colores.css">
 <style>
 :root{
   --bg:#0b0b10; --panel:rgba(20,20,28,.72); --line:rgba(255,255,255,.08);
   --txt:#f4f4f7; --mut:#9a9aab; --acc:#ff3d7f; --acc2:#7c5cff;
+  --a1:255 61 127; --a2:124 92 255; --a3:207 196 255;   /* the same accents as r g b, for see-through tints */
+  --tint1:rgba(0,0,0,0); --tint2:rgba(0,0,0,0); --litebg:#2a1220; --litebg2:#140b14;
   --up:#28d17c; --down:#4aa8ff; --same:#ffb020; --r:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -106,6 +114,8 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 
 /* bottom */
 .qbar{flex:none;display:flex;align-items:center;gap:10px;margin-top:6px;min-height:46px;overflow:hidden}
+#ctry{flex:none;max-width:190px;height:38px;border-radius:12px;padding:0 8px;font-size:14px}
+.chip.cc{background:rgba(255,255,255,.08)}
 .qbar h3{margin:0;font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
 #adjlast{font-size:12px;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500}
 .qrow{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none;cursor:pointer}
@@ -122,15 +132,15 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 #sub{color:var(--mut);font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#ddd;white-space:nowrap}
-.chip.k{background:rgba(124,92,255,.25);color:#cfc4ff}
+.chip.k{background:rgb(var(--a2) / .25);color:rgb(var(--a3))}
 .chip.up{background:rgba(40,209,124,.18);color:var(--up)}
 .chip.down{background:rgba(74,168,255,.18);color:var(--down)}
 .chip.same{background:rgba(255,176,32,.16);color:var(--same)}
 .chip.nd{background:transparent;border:1px dashed rgba(255,255,255,.22);color:var(--mut);font-weight:600}
 #curchips{margin-top:4px;align-items:center}
-.chip.est{border:1px dashed rgba(207,196,255,.45)}
+.chip.est{border:1px dashed rgb(var(--a3) / .45)}
 .mm{font:inherit;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(124,92,255,.55);background:transparent;color:#cfc4ff;white-space:nowrap}
+  border:1px solid rgb(var(--a2) / .55);background:transparent;color:rgb(var(--a3));white-space:nowrap}
 .mm.on{background:linear-gradient(90deg,var(--acc2,#7c5cff),var(--acc,#ff2d8a));border-color:transparent;color:#fff}
 .mm.busy::after{content:" …";animation:mmb 1s steps(3) infinite}
 .mm.auto{cursor:default}
@@ -139,7 +149,7 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 .mid{display:flex;flex-direction:column;align-items:center;gap:6px}
 .ctrls{display:flex;align-items:center;gap:26px}
 .ctrls svg{width:26px;height:26px}
-#pp{width:56px;height:56px;border-radius:50%;background:var(--txt);color:#111;display:grid;place-items:center;box-shadow:0 8px 30px rgba(255,61,127,.35)}
+#pp{width:56px;height:56px;border-radius:50%;background:var(--txt);color:#111;display:grid;place-items:center;box-shadow:0 8px 30px rgb(var(--a1) / .35)}
 #pp svg{width:26px;height:26px}
 .prog{width:100%;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 .seek{flex:1;position:relative;padding:10px 0;cursor:pointer;touch-action:none}
@@ -184,9 +194,9 @@ input[type=range]{width:min(200px,100%);accent-color:var(--acc);height:28px}
 #qbtn{display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:999px;padding:4px 8px 4px 0}
 #qbtn:hover h3,#qbtn:focus-visible h3{color:var(--txt)}
 /* TV remote / keyboard: show where you are */
-.kb :focus{outline:3px solid #fff;outline-offset:4px;border-radius:12px;box-shadow:0 0 0 7px rgba(255,61,127,.45)}
+.kb :focus{outline:3px solid #fff;outline-offset:4px;border-radius:12px;box-shadow:0 0 0 7px rgb(var(--a1) / .45)}
 .kb .sat:focus{outline:none;box-shadow:none}
-.kb .sat:focus .vinyl{box-shadow:0 0 0 4px #fff,0 0 0 9px rgba(255,61,127,.6)}
+.kb .sat:focus .vinyl{box-shadow:0 0 0 4px #fff,0 0 0 9px rgb(var(--a1) / .6)}
 .kb #seek:focus{outline-offset:2px}
 .kb #seek:focus .knob{opacity:1}
 #qcount{font-size:11px;font-weight:800;min-width:20px;padding:2px 7px;border-radius:999px;text-align:center;
@@ -216,7 +226,7 @@ html.lite .genre .gload{animation:none}
 #lyrlines p{margin:0;padding:.32em 0;font-size:var(--lf,26px);line-height:1.25;font-weight:800;color:rgba(255,255,255,.26);
   transition:color .35s,opacity .35s}
 #lyrlines p.past{color:rgba(255,255,255,.42)}
-#lyrlines p.now{color:#fff;text-shadow:0 0 24px rgba(255,61,127,.45)}
+#lyrlines p.now{color:#fff;text-shadow:0 0 24px rgb(var(--a1) / .45)}
 #lyrlines p.gap{font-size:calc(var(--lf,26px)*.8)}
 #lyrlines.plain p{color:rgba(255,255,255,.75);font-weight:700}
 #lyrnote{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:16px;padding:20px}
@@ -261,10 +271,10 @@ html.lite .genre .gload{animation:none}
 .ql .a{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ql .d{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 .ql.past{opacity:.38}
-.ql.cur{background:linear-gradient(90deg,rgba(255,61,127,.22),rgba(124,92,255,.18))}
+.ql.cur{background:linear-gradient(90deg,rgb(var(--a1) / .22),rgb(var(--a2) / .18))}
 .ql.cur .n{color:var(--acc);font-weight:800}
-.ql.new{box-shadow:inset 0 0 0 1.5px rgba(207,196,255,.65);animation:qnew 1.6s ease-out 2}
-@keyframes qnew{0%{background:rgba(124,92,255,.35)}100%{background:transparent}}
+.ql.new{box-shadow:inset 0 0 0 1.5px rgb(var(--a3) / .65);animation:qnew 1.6s ease-out 2}
+@keyframes qnew{0%{background:rgb(var(--a2) / .35)}100%{background:transparent}}
 .qsec{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);font-weight:700;padding:14px 8px 4px}
 /* connection pill */
 #conn{display:none;align-items:center;gap:8px;align-self:center;margin-top:8px;padding:7px 14px;border-radius:999px;
@@ -297,6 +307,7 @@ html.lite .genre .gload{animation:none}
   .adj{order:5;margin-left:auto}
   .adj .lg{display:none}
   select{max-width:none;flex:1;min-width:0;width:0}
+  #room{min-width:120px}   /* the zone's name stays readable; the buttons wrap to the next line instead */
   .sp{display:none}
   .transport{grid-template-columns:1fr;gap:8px;padding:12px}
   .now{text-align:center}
@@ -306,7 +317,7 @@ html.lite .genre .gload{animation:none}
 }
 /* night mode: no color at all. Swaps the palette and greys the covers; nothing
    extra is redrawn per frame (no full-screen filter), so it costs nothing on TVs. */
-html.night{--acc:#e6e6ea;--acc2:#8d8d98;--up:#d0d0d6;--down:#9a9aa6;--same:#b8b8c2}
+html.night{--acc:#e6e6ea;--acc2:#8d8d98;--a1:230 230 234;--a2:141 141 152;--a3:220 220 226;--up:#d0d0d6;--down:#9a9aa6;--same:#b8b8c2}
 html.night img,html.night .sdisc .vinyl,html.night .qi img{filter:grayscale(1)}
 html.night #bg{filter:blur(70px) grayscale(1) brightness(.38)}
 html.night body,html.night.lite body{background:radial-gradient(ellipse at 50% 42%,#1c1c20 0%,#111114 45%,#0b0b0d 80%)}
@@ -331,7 +342,7 @@ html.night .vibedeck-logo b,html.night .logo b,html.night #guide h2 b{background
    Blurs and drop shadows are redrawn every frame behind spinning records, which
    makes weak TV chips stutter and draw dark boxes. */
 html.lite #bg{display:none}
-html.lite body{background:radial-gradient(ellipse at 50% 42%,#2a1220 0%,#140b14 45%,#0b0b10 80%)}
+html.lite body{background:radial-gradient(ellipse at 50% 42%,var(--litebg) 0%,var(--litebg2) 45%,var(--bg) 80%)}
 html.lite .transport{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(18,18,24,.94)}
 html.lite #arm{filter:none}
 html.lite .sheen{display:none}
@@ -364,12 +375,15 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     } else { why = "navegador"; }
     window.VD_FX = {fx: fx, mode: mode, why: why};
     if (get("vdNight") === "1") document.documentElement.classList.add("night");
+    var th = get("vdTheme");
+    if (th && th !== "original") document.documentElement.setAttribute("data-theme", th);
     if (mode === "lite") document.documentElement.classList.add("lite");
   })();
 </script>
 </head>
 <body>
 <div id="bg"></div>
+<div id="tint"></div>
 <div class="app" id="app">
   <header>
     <div class="logo"><span>Vibe<b>Deck</b></span><small class="ed">Rebel Edition for YM</small><small>by latchdrift</small></div>
@@ -386,6 +400,8 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     </div>
     <button class="ib" id="lyr" title="Letra de la canción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M18 17.5V5l3 1.2"/><circle cx="16" cy="17.5" r="2.5"/></svg></button>
     <button class="ib" id="tva" hidden title="Escuchar aquí: el sonido de Pear sale por este equipo (TV, tablet…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="ib tx" id="lay" title="Estilos: cómo se acomodan los discos" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="3.5" r="1.6"/><circle cx="20" cy="9" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/><circle cx="6" cy="18.5" r="1.6"/><circle cx="4" cy="9" r="1.6"/></svg><span>Estilos</span></button>
+    <button class="ib tx" id="col" title="Colores del entorno" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg><span>Colores</span></button>
     <button class="ib" id="night" title="Modo noche: todo en escala de grises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="ib" id="help" title="Guía rápida: qué significa cada símbolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg></button>
     <button class="ib" id="refresh" title="Nuevas sugerencias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
@@ -428,6 +444,7 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
       <button data-f="up">Subir ⇧</button>
       <button data-f="down">Bajar ⇩</button>
     </div>
+    <select id="ctry" class="vibe" title="Solo artistas de un país (busca en toda la radio de la canción, no solo en los discos de la pantalla)" aria-label="País"><option value="">🌎 Todos</option></select>
     <div id="qbtn" role="button" tabindex="0" title="Ver la cola completa"><h3>En cola</h3><span id="qcount" hidden></span></div><span id="adjlast"></span>
     <div class="qrow" id="queue"></div>
   </div>
@@ -464,7 +481,7 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     <div class="gi"><div class="sym"><div class="badge" style="--m:82"><span>82</span></div></div>
       <p><b>Vibra (0–100).</b> Qué tan bien empata con la que suena: tempo, tonalidad, popularidad y lo que YouTube Music considera parecido. Más alto, mejor transición.</p></div>
     <div class="gi"><div class="sym"><span class="chip">◎ cerca</span></div>
-      <p><b>Más cerca del vinilo = mejor vibra.</b> Las mejores rodean el disco central (la mejor arriba a la derecha, luego en sentido del reloj). Las que no caben ahí van en una segunda línea, más afuera.</p></div>
+      <p><b>Más cerca del vinilo = mejor vibra.</b> Las mejores rodean el disco central (la mejor arriba a la derecha, luego en sentido del reloj). Las que no caben ahí van en una segunda línea, más afuera. En los estilos <b>Fila</b> y <b>Lista</b> la mejor va primero (a la izquierda o arriba).</p></div>
     <div class="gi"><div class="sym"><div class="en up">⇧</div></div>
       <p><b>Sube la energía.</b> Va más rápido que la canción actual (más de 4 BPM). Para prender la fiesta.</p></div>
     <div class="gi"><div class="sym"><div class="en same">⇔</div></div>
@@ -493,6 +510,8 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
   <div class="gg">
     <div class="gi"><div class="sym"><span class="chip">Subir ⇧</span></div>
       <p><b>Todo / Mantener / Subir / Bajar</b> resalta los discos con esa energía y apaga los demás, sin moverlos de su sitio. <b>Mantener</b> además se queda en el mismo tipo de música (o uno vecino: rock con metal, salsa con merengue…), y el Auto-DJ también lo respeta.</p></div>
+    <div class="gi"><div class="sym"><span class="chip">🌎</span></div>
+      <p><b>País</b>: solo artistas de ese país. Busca en toda la radio de la canción, no solo en los discos de la pantalla, y el Auto-DJ les da prioridad (si no hay ninguno, la música sigue con los demás).</p></div>
     <div class="gi"><div class="sym"><span class="chip" style="background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff">Auto-DJ</span></div>
       <p><b>Auto-DJ</b>: ⏻ <b>apagado</b>, ☰↓ <b>al final de la cola</b> (agrega la mejor cuando la cola se acaba) o ∞ <b>siempre</b> (una después de cada canción, pero lo que encola la gente va primero).</p></div>
     <div class="gi"><div class="sym"><span class="chip">EN COLA</span></div>
@@ -505,6 +524,10 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
       <p><b>Modo letra</b>: el disco a la izquierda y la letra a la derecha, siguiendo la canción con la línea actual resaltada. Atrás o el mismo botón lo cierran.</p></div>
     <div class="gi"><div class="sym"><span class="chip">🔊</span></div>
       <p><b>Escuchar aquí</b>: el sonido de Pear sale también por este equipo (la TV, una tablet…), solo el de Pear, nada más del PC. Llega medio segundo después; baja el volumen del PC para no oírlo doble. Se recuerda en cada pantalla.</p></div>
+    <div class="gi"><div class="sym"><span class="chip">Estilos</span></div>
+      <p><b>Estilos</b>: <b>Original</b> (discos alrededor), <b>Fila</b> (disco grande y los demás en fila abajo) o <b>Lista</b> (los demás en columna a la derecha). Se recuerda en cada pantalla.</p></div>
+    <div class="gi"><div class="sym"><span class="chip">Colores</span></div>
+      <p><b>Colores</b>: Original, Océano, Fuego, Esmeralda o <b>Al ritmo de la música</b>, que da a cada canción el color de su tonalidad, late con su tempo y va cambiando mientras suena.</p></div>
     <div class="gi"><div class="sym"><span class="chip">☾</span></div>
       <p><b>Modo noche</b>: todo en escala de grises, sin colores. Se recuerda en cada pantalla.</p></div>
     <div class="gi"><div class="sym"><span class="chip">⚙ ⛶</span></div>
@@ -530,6 +553,28 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     <button class="ghost" data-m="cancel">Cancelar</button>
   </div>
 </div></div>
+<div class="pop" id="laypop" role="menu" aria-label="Estilos">
+  <h5>Estilos</h5>
+  <button class="opt" data-lay="orbit" role="menuitemradio"><svg class="pic" viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="23" cy="17" r="8"/><circle cx="23" cy="17" r="2" fill="currentColor"/><circle cx="23" cy="3.5" r="2.6"/><circle cx="35" cy="9" r="2.6"/><circle cx="35" cy="25" r="2.6"/><circle cx="23" cy="30.5" r="2.6"/><circle cx="11" cy="25" r="2.6"/><circle cx="11" cy="9" r="2.6"/></svg>
+    <span><b>Original</b><small>El tocadiscos al centro, rodeado de discos</small></span><span class="ok">✓</span></button>
+  <button class="opt" data-lay="row" role="menuitemradio"><svg class="pic" viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="23" cy="12" r="10"/><circle cx="23" cy="12" r="2.2" fill="currentColor"/><circle cx="5" cy="29" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="23" cy="29" r="3"/><circle cx="32" cy="29" r="3"/><circle cx="41" cy="29" r="3"/></svg>
+    <span><b>Fila</b><small>Disco más grande y los demás en una fila abajo</small></span><span class="ok">✓</span></button>
+  <button class="opt" data-lay="list" role="menuitemradio"><svg class="pic" viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14" cy="17" r="11"/><circle cx="14" cy="17" r="2.4" fill="currentColor"/><circle cx="32" cy="5" r="3"/><path d="M37 5h7"/><circle cx="32" cy="13" r="3"/><path d="M37 13h7"/><circle cx="32" cy="21" r="3"/><path d="M37 21h7"/><circle cx="32" cy="29" r="3"/><path d="M37 29h7"/></svg>
+    <span><b>Lista</b><small>Disco a la izquierda y los demás en columna a la derecha</small></span><span class="ok">✓</span></button>
+</div>
+<div class="pop" id="colpop" role="menu" aria-label="Colores">
+  <h5>Colores</h5>
+  <button class="opt" data-th="original" role="menuitemradio"><i class="sw" style="background:linear-gradient(135deg,#ff3d7f,#7c5cff)"></i>
+    <span><b>Original</b><small>Rosa y morado</small></span><span class="ok">✓</span></button>
+  <button class="opt" data-th="oceano" role="menuitemradio"><i class="sw" style="background:linear-gradient(135deg,#22d3ee,#3b82f6)"></i>
+    <span><b>Océano</b><small>Turquesa y azul</small></span><span class="ok">✓</span></button>
+  <button class="opt" data-th="fuego" role="menuitemradio"><i class="sw" style="background:linear-gradient(135deg,#ff8a1f,#ff2e4d)"></i>
+    <span><b>Fuego</b><small>Naranja y rojo</small></span><span class="ok">✓</span></button>
+  <button class="opt" data-th="esmeralda" role="menuitemradio"><i class="sw" style="background:linear-gradient(135deg,#34e89e,#14b8c4)"></i>
+    <span><b>Esmeralda</b><small>Verde y aguamarina</small></span><span class="ok">✓</span></button>
+  <button class="opt" data-th="musica" role="menuitemradio"><i class="sw" style="background:conic-gradient(#ff3d7f,#ff8a1f,#ffe14d,#34e89e,#22d3ee,#7c5cff,#ff3d7f)"></i>
+    <span><b>Al ritmo de la música</b><small>El fondo cambia de color con cada canción y late con su tempo</small></span><span class="ok">✓</span></button>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -698,6 +743,7 @@ function layoutLyrics(){
 }
 function layout(){
   if (lyricsOn) return layoutLyrics();
+  if (window.VDEstilos) return VDEstilos.layout();                 // Estilos: orbit / row / list
   const sats = [...document.querySelectorAll(".sat")];
   const g = geom(sats.length);
   const lp = $("#lp");
@@ -721,6 +767,7 @@ function renderState(){
   if (!S) return;
   const playing = S.state === "PLAYING";
   $("#app").classList.toggle("playing", playing);
+  document.documentElement.classList.toggle("isplaying", playing);   // Colores "Al ritmo": the light pulses only while playing
   $("#ppi").innerHTML = playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
   $("#title").textContent = S.title || "Nada sonando";
   $("#sub").textContent = [S.artist, S.album].filter(Boolean).join(" · ");
@@ -765,9 +812,32 @@ function satHTML(t, idx){
 }
 
 let matchRev = null;
+// ---- country: names in Spanish from the browser itself, flags from the 2-letter code
+const regionName = (() => { try { const d = new Intl.DisplayNames(["es"], {type: "region"}); return c => { try { return d.of(c) || c; } catch(e){ return c; } }; } catch(e){ return c => c; } })();
+const flag = c => /^[A-Z]{2}$/.test(c || "") ? String.fromCodePoint(...[...c].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : "";
+let country = "", countryAt = 0;
+function fillCountries(){
+  const sel = $("#ctry"), list = (sugg.countries || []).slice();
+  if (country && !list.some(x => x[0] === country)) list.unshift([country, 0]);   // keep the chosen one listed
+  const html = `<option value="">🌎 Todos</option>` + list.map(([c, n]) =>
+    `<option value="${esc(c)}">${flag(c)} ${esc(regionName(c))}${n ? ` (${n})` : ""}</option>`).join("");
+  if (sel._h !== html){ sel.innerHTML = html; sel._h = html; }
+  sel.value = country;
+}
+function setCountry(c, tell){
+  country = c || ""; fillCountries();
+  if (tell){
+    countryAt = Date.now();
+    api("/api/country", {country}).then(softReload).catch(() => {});   // Auto-DJ follows it too
+    toast(country ? `${flag(country)} Solo artistas de ${regionName(country)}` : "🌎 Artistas de todos los países");
+  }
+}
+$("#ctry").onchange = e => setCountry(e.target.value, true);
+
 function renderCur(){
   const c = sugg.current || {}, m = (S && S.match) || {};
   let h = chips(c, false);
+  if (c.country) h += `<span class="chip cc" title="${esc(regionName(c.country))}">${flag(c.country)} ${esc(c.country)}</span>`;
   const unmatched = c.title && !c.bpm && !c.camelot;
   if (m.available && m.auto){
     // automatic: no button to press, the chip just shows it's listening / estimated
@@ -810,7 +880,8 @@ function applyFilter(){
   if (all.length) $("#msg").textContent = !any && filter !== "all" ? "Nada en esa dirección para esta canción." : "";
 }
 function renderSugg(){
-  renderCur();
+  renderCur(); fillCountries();
+  if (window.VDColores) VDColores.onSong();
   // best vibe first: the layout puts the first ones closest to the center record
   let items = (sugg.items || []).slice().sort((a, b) => (b.match ?? 0) - (a.match ?? 0));
   items = items.slice(0, $("#stage").clientWidth < 600 ? 6 : 8);
@@ -858,6 +929,7 @@ async function poll(){
       matchRev = S.match.rev;
     }
     if (S.filter && S.filter !== filter && Date.now() - filterAt > 4000) setFilter(S.filter, false);   // another deck changed it
+    if ((S.country || "") !== country && Date.now() - countryAt > 4000){ setCountry(S.country, false); softReload(); }
     const key = S.tidal_id || (S.artist + "|" + S.title);
     if (key !== lastKey && S.title){ lastKey = key; loadSugg(false); loadGenre(); if (lyricsOn) loadLyrics(); }
   }catch(e){
@@ -1003,6 +1075,7 @@ let seekDrag = null;
 let kbMode = false, sheetFrom = null;
 const DIRS = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
 function layer(){
+  if (window.VDMenu && VDMenu.isOpen()) return VDMenu.isOpen();     // an open Estilos / Colores menu
   if ($("#guide").classList.contains("on")) return $("#guide");
   if ($("#sheet").classList.contains("on")) return $("#sheet");
   if ($("#qpanel").classList.contains("on")) return $("#qpanel");
@@ -1010,7 +1083,7 @@ function layer(){
 }
 function focusables(root){
   return [...root.querySelectorAll("a[href],button,select,input,[tabindex='0']")].filter(el => {
-    if (el.disabled || el.closest("#sheet,#qpanel,#guide") && root === document) return false;
+    if (el.disabled || el.closest("#sheet,#qpanel,#guide,.pop") && root === document) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
   });
@@ -1154,6 +1227,7 @@ function setNight(on){
   document.documentElement.classList.toggle("night", on);
   $("#night").classList.toggle("on", on);
   try { localStorage.setItem("vdNight", on ? "1" : "0"); } catch(e){}
+  if (window.VDColores) VDColores.onNight();
 }
 // ---- "Escuchar aquí": Pear's sound played on this device (raw PCM over the Wi-Fi + Web Audio)
 let here = null;
@@ -1233,6 +1307,7 @@ function maybeGuide(){
 }
 
 window.vdBack = () => {
+  if (window.VDMenu && VDMenu.close(true)) return true;
   if ($("#guide").classList.contains("on")){ closeGuide(); return true; }
   if ($("#sheet").classList.contains("on")){ $("#sheet").classList.remove("on"); sheetFrom && sheetFrom.focus(); return true; }
   if ($("#qpanel").classList.contains("on")){ closeQueue(); $("#qbtn").focus(); return true; }
@@ -1337,5 +1412,8 @@ fetch("/api/config").then(r => r.json()).then(c => {
 layout(); loadRooms(); poll(); wake(); setInterval(poll, 2000); requestAnimationFrame(tick); fxProbe(); maybeGuide();
 try { if (localStorage.getItem("vdLyrics") === "1") setLyrics(true); } catch(e){}
 </script>
+<script src="/static/vd-menu.js"></script>
+<script src="/static/vd-estilos.js"></script>
+<script src="/static/vd-colores.js"></script>
 </body>
 </html>

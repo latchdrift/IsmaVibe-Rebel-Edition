@@ -30,6 +30,9 @@ Have Sonos speakers and TIDAL? Use the original: [VibeDeck for Sonos](https://gi
 - Shows what's playing in YouTube Music: cover, title, artist, a progress bar you can drag, controls and volume.
 - Suggests what comes next from the song's YouTube Music radio, and gives each one a **vibe** score from 0 to 100 that mixes **BPM** (half and double time count), **key** on the Camelot wheel DJs use, and YouTube Music's own ranking. BPM comes from Deezer and GetSongBPM, key from [GetSongBPM](https://getsongbpm.com) (free key). When no database knows a song, **manual matching** listens to its 30-second preview and estimates them.
 - The closer to the center record, the better the vibe. Energy filter: **All**, **Keep ⇔**, **Up ⇧**, **Down ⇩**. **Keep** also stays in the same kind of music or a close one (rock with metal, salsa with merengue; never rock to salsa or country), and Auto-DJ follows it too.
+- **Country.** Pick a country and only its artists show, searched across the song's whole radio (not just the records on screen). Auto-DJ gives them priority and, if there are none, keeps the music going with the rest. The playing artist's country shows as a flag next to BPM and key.
+- **Styles and Colors.** Three layouts for the records (*Original* around the turntable, *Row* below a bigger turntable, *List* in a column) and five palettes for the whole room: Original, Ocean, Fire, Emerald and **To the beat**, where each song takes the color of its key on the Camelot wheel and the background light pulses on its BPM. Each screen remembers its choice.
+- **iPhone and iPad.** Open the deck's address in Safari and choose *Share → Add to Home Screen*: it opens like an app, with its own icon. iOS stops web sound when the screen locks.
 - **Play next**, **Play now** and **Add to end**, with the spot your song landed in and when it plays.
 - **Auto-DJ**: *Always* (default) puts the best match right after each song, unless someone already queued something during it: people go first. *Off* only suggests. (*End of queue* rarely triggers here, because YouTube Music keeps filling its own queue.)
 - **Genre and sub-genres**, **lyrics mode** (karaoke-style, from [LRCLIB](https://lrclib.net)), **night mode**, quick guide, TV remote navigation, full and lite visuals per device.
@@ -89,6 +92,7 @@ Light on the console: small local requests to Pear and a few lookups per song, a
 - BPM and key: [GetSongBPM](https://getsongbpm.com) and [Deezer](https://www.deezer.com).
 - Genres: [Deezer](https://www.deezer.com), [MusicBrainz](https://musicbrainz.org) and GetSongBPM.
 - Lyrics: [LRCLIB](https://lrclib.net). Lyrics belong to their authors and publishers.
+- Styles and Colors: designed and built by [SERRAFON](https://github.com/SERRAFON) ([his module](https://github.com/Serrafon/Style-and-Colors----VibeDeck-Rebel-Edition-for-YM-)).
 
 Special thanks to [SERRAFON](https://github.com/SERRAFON), who first pointed me to Pear Desktop. That tip is the reason this edition exists.
 
@@ -114,6 +118,12 @@ Idea, design and decisions by latchdrift, with AI as a coding copilot.
 3. Instala [Python 3.11+](https://www.python.org/downloads/), baja este repo y corre `scripts\start-windows.bat`.
 4. Pear te pregunta si permites a VibeDeck: dale **Permitir** (una sola vez).
 5. Abre la dirección "From the tablet" en el navegador de tu tablet, celular o TV.
+
+**Estilos y Colores:** tres acomodos de los discos (Original, Fila y Lista) y cinco paletas, incluida *Al ritmo de la música*, que da a cada canción el color de su tonalidad y hace latir el fondo con sus BPM. Los diseñó y programó [SERRAFON](https://github.com/SERRAFON).
+
+**País:** elige un país y solo salen sus artistas, buscados en toda la radio de la canción; el Auto-DJ les da prioridad.
+
+**iPhone y iPad:** abre la dirección del deck en Safari y elige *Compartir → Agregar a inicio*: se abre como una app, con su propio ícono. iOS corta el sonido web cuando se bloquea la pantalla.
 
 **Sonido en el TV:** toca el botón del parlante (🔊 *Escuchar aquí*) y el sonido de Pear sale también por el TV. Solo se envía el de Pear, nada más del PC. Llega medio segundo después, así que baja el volumen del PC para no oírlo doble.
 

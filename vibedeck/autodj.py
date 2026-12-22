@@ -145,6 +145,19 @@ class AutoDJ:
         self.last_error = ""
         if not items:
             return None
+        cc = getattr(self.engine, "country_filter", "")
+        if cc:
+            # a country is picked: its artists first. If none of them fits (or
+            # the radio has none), the party goes on with the rest.
+            pick = self._choose(st, res, [i for i in items if i.get("country") == cc])
+            if pick:
+                return pick
+            self.last_error = ""
+        return self._choose(st, res, items)
+
+    def _choose(self, st: dict, res: dict, items: list) -> dict | None:
+        if not items:
+            return None
         avoid = {st.get("artist", "").lower(), *self._recent_artists}
 
         def ok(i):

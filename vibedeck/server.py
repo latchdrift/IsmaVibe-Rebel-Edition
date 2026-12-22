@@ -91,6 +91,7 @@ class Engine:
         self._fam_tried: set = set()  # songs whose families were already looked up
         self._fam_busy = False
         self.filter = "all"         # Todo / Mantener / Subir / Bajar, shared by every deck
+        self.country_filter = ""    # "" = every country; "CO", "PR"… = only artists from there
         self._match_busy = 0
         self._match_pool = ThreadPoolExecutor(max_workers=2)
         self._last_built = {}
@@ -100,6 +101,8 @@ class Engine:
         Used at start-up and whenever the setup page saves new values."""
         self.cfg = cfg
         self.filter = cfg.get("filter") if cfg.get("filter") in FILTERS else "all"
+        cc = str(cfg.get("country_filter") or "").upper()   # not "country": that one is TIDAL's market
+        self.country_filter = cc if len(cc) == 2 and cc.isalpha() else ""
         if force_demo or str(cfg.get("demo", "")).lower() in ("1", "true", "yes"):
             from .demo import DemoBridge, DemoTidal
             self.bridge, self.tidal = DemoBridge(), DemoTidal()
@@ -301,8 +304,10 @@ class Engine:
             return
         hit = g.cached(current.get("isrc") or "", current.get("title", ""), current.get("artist", ""))
         current["family"] = family_label(hit.get("main")) if hit else None
+        current["country"] = g.country_cached(current.get("artist", ""))
         for it in pool:
             it["family"] = g.family_cached(it.get("artist", ""))
+            it["country"] = g.country_cached(it.get("artist", ""))
             it["gfit"] = genre_fit(current.get("family"), it.get("family"))
 
     def _schedule_families(self, res: dict):
@@ -313,6 +318,8 @@ class Engine:
         cur = res.get("current") or {}
         pool = res.get("_pool") or res.get("items") or []
         todo = [i for i in pool if i.get("family") is None]
+        if cur.get("title") and cur.get("country") is None:
+            todo = [cur] + todo        # the playing artist's country, for the deck
         if (cur.get("family") is not None or not cur.get("title")) and not todo:
             return
         with self._lock:
@@ -335,7 +342,7 @@ class Engine:
                     g.get(cur.get("isrc") or "", cur.get("title", ""), cur.get("artist", ""))
                 seen = set()
                 # the records on screen first, then the reserve Auto-DJ can use
-                for batch in ([i for i in todo if id(i) in shown], [i for i in todo if id(i) not in shown]):
+                for batch in ([i for i in todo if id(i) in shown or i is cur], [i for i in todo if id(i) not in shown and i is not cur]):
                     for i in batch:
                         a = (i.get("artist") or "").lower()
                         if a in seen:
@@ -350,6 +357,31 @@ class Engine:
                     self._fam_busy = False
 
         self._match_pool.submit(run)
+
+    def set_country(self, value: str) -> str:
+        value = (value or "").strip().upper()
+        if value and (len(value) != 2 or not value.isalpha()):
+            raise ValueError("country must be a 2-letter code or empty")
+        self.country_filter = value
+        remember(self, "country_filter", value)
+        return value
+
+    def view(self, res: dict) -> dict:
+        """What the deck gets: the country filter applied over the whole radio
+        pool (only 6-8 records fit on screen), the countries in it, no pool."""
+        out = {k: v for k, v in res.items() if k != "_pool"}
+        pool = res.get("_pool") or res.get("items") or []
+        counts: dict[str, int] = {}
+        for i in pool:
+            if i.get("country"):
+                counts[i["country"]] = counts.get(i["country"], 0) + 1
+        out["countries"] = sorted(([c, n] for c, n in counts.items()), key=lambda x: (-x[1], x[0]))
+        out["country"] = self.country_filter
+        if self.country_filter and res.get("source") not in ("none", "error"):
+            out["items"] = [i for i in pool if i.get("country") == self.country_filter][: self.n]
+            if not out["items"]:
+                out["message"] = "Nada de ese país en la radio de esta canción (todavía)."
+        return out
 
     def set_filter(self, value: str) -> str:
         if value not in FILTERS:
@@ -411,6 +443,8 @@ def make_handler(engine: Engine):
             ctype = mimetypes.guess_type(str(p))[0] or "application/octet-stream"
             if p.suffix == ".webmanifest":
                 ctype = "application/manifest+json"
+            elif p.suffix in (".css", ".js"):    # Windows may report other types from its registry
+                ctype = "text/css; charset=utf-8" if p.suffix == ".css" else "text/javascript; charset=utf-8"
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
@@ -460,14 +494,14 @@ def make_handler(engine: Engine):
                     st = dict(st, art=proxy_art(st.get("art", "")),
                               next=[dict(n, art=proxy_art(n.get("art", ""))) for n in st.get("next", [])],
                               autodj=engine.autodj.status() if engine.autodj else None,
-                              match=engine.match_status(), filter=engine.filter,
+                              match=engine.match_status(), filter=engine.filter, country=engine.country_filter,
                               tv_audio=({"listeners": engine.tv_audio.listeners(), "error": engine.tv_audio.error}
                                         if getattr(engine, "tv_audio", None) else None))
                     return self._json(st)
                 if u.path == "/api/suggest":
                     st = engine.bridge.state()
                     res = engine.suggestions(st, refresh="refresh" in q)
-                    return self._json({k: v for k, v in res.items() if k != "_pool"})
+                    return self._json(engine.view(res))
                 if u.path == "/api/audio/stream":
                     return self._audio_stream()
                 if u.path == "/api/lyrics":
@@ -533,6 +567,8 @@ def make_handler(engine: Engine):
                     return self._json(engine.autodj.status())
                 if u.path == "/api/match":
                     return self._json(engine.set_match(bool(b.get("on"))))
+                if u.path == "/api/country":
+                    return self._json({"country": engine.set_country(str(b.get("country") or ""))})
                 if u.path == "/api/filter":
                     return self._json({"filter": engine.set_filter(str(b.get("filter", "")))})
                 if u.path == "/api/room":

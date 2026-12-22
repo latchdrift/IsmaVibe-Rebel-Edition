@@ -919,6 +919,7 @@ def test_engine_marks_families_without_network():
     class G:
         def cached(self, isrc, title, artist): return {"main": "Rock alternativo"}
         def family_cached(self, artist): return {"Metallica": "Metal", "Grupo Niche": "Salsa"}.get(artist)
+        def country_cached(self, artist): return {"Metallica": "US", "Grupo Niche": "CO", "Soda Stereo": "AR"}.get(artist)
         def artist_family(self, *a, **k): raise AssertionError("no network while building")
 
     eng = server.Engine(None, None, None)
@@ -927,6 +928,7 @@ def test_engine_marks_families_without_network():
     pool = [{"artist": "Metallica"}, {"artist": "Grupo Niche"}, {"artist": "Nuevo"}]
     eng._mark_families(cur, pool)
     assert cur["family"] == "Rock" and [p["gfit"] for p in pool] == [0.7, 0.0, None]
+    assert cur["country"] == "AR" and [p["country"] for p in pool] == ["US", "CO", None]
 
 
 def test_tv_audio_stream_reaches_every_deck_and_stops_when_alone():
@@ -984,3 +986,80 @@ def test_tv_audio_stream_reaches_every_deck_and_stops_when_alone():
 def test_tv_audio_only_where_pear_plays_on_windows():
     from vibedeck import tv_audio
     assert tv_audio.available() is False or __import__("sys").platform == "win32"
+
+
+def test_artist_country_from_musicbrainz(tmp_path):
+    from vibedeck.genres import Genres, _country
+
+    class R:
+        status_code = 200
+        def __init__(self, b): self.b = b
+        def raise_for_status(self): pass
+        def json(self): return self.b
+
+    class S:
+        headers = {}
+        def get(self, url, params=None, timeout=None):
+            if "musicbrainz" in url:
+                return R({"artists": [{"name": "Grupo Niche", "score": 100, "country": "CO",
+                                       "tags": [{"name": "salsa", "count": 5}]}]})
+            return R({})
+    g = Genres(tmp_path / "g.json", session=S())
+    g._mb_last = 0
+    assert g.country_cached("Grupo Niche") is None
+    assert g.artist_family("Grupo Niche", title="Cali Pachanguero") == "Salsa"
+    assert g.country_cached("Grupo Niche") == "CO"
+    g._cache[g._fam_key("Viejo")] = {"fam": "Rock", "at": 9e12}    # saved by 0.4.0: no country yet
+    assert g.family_cached("Viejo") is None                        # looked up once more
+    assert _country({"country": "XW", "area": {"iso-3166-1-codes": ["PR"]}}) == "PR"
+    assert _country({}) == ""
+
+
+def test_country_filter_uses_the_whole_pool():
+    from vibedeck import server
+    eng = server.Engine(None, None, None, n_suggestions=2)
+    eng.cfg = {}
+    pool = [{"id": str(k), "country": c, "match": 90 - k} for k, c in enumerate(["US", "US", "CO", "PR", "CO", ""])]
+    res = {"source": "ytmusic", "items": pool[:2], "_pool": pool, "current": {}, "message": ""}
+    v = eng.view(res)
+    assert "_pool" not in v and [x["id"] for x in v["items"]] == ["0", "1"]
+    assert v["countries"] == [["CO", 2], ["US", 2], ["PR", 1]]
+    eng.set_country("co")
+    v = eng.view(res)
+    assert eng.country_filter == "CO" and [x["id"] for x in v["items"]] == ["2", "4"]   # found beyond the screen
+    eng.set_country("JP")
+    assert eng.view(res)["items"] == [] and "país" in eng.view(res)["message"]
+    eng.set_country("")
+    assert len(eng.view(res)["items"]) == 2
+
+
+def test_autodj_prefers_the_country_but_never_stops():
+    from vibedeck.autodj import AutoDJ
+
+    class Bridge:
+        def queue_ids(self): return []
+
+    class Eng:
+        filter, country_filter, bridge = "all", "CO", Bridge()
+        def __init__(self, res): self.res = res
+        def suggestions(self, st): return self.res
+
+    us = {"id": "u", "artist": "Metallica", "energy": "same", "match": 95, "country": "US"}
+    co = {"id": "c", "artist": "Grupo Niche", "energy": "same", "match": 60, "country": "CO"}
+    res = {"items": [us], "_pool": [co], "current": {}}
+    dj = AutoDJ(Eng(res))
+    assert dj._pick({"artist": "x"})["id"] == "c"          # from Colombia, even with a lower match
+    res["_pool"] = []
+    assert dj._pick({"artist": "x"})["id"] == "u"          # no Colombian artist: the music goes on
+
+
+def test_country_filter_never_touches_tidal_country(tmp_path):
+    import json
+    from vibedeck import server
+    eng = server.Engine(None, None, None)
+    eng.cfg, eng.cfg_path = {"country": "CO"}, tmp_path / "config.json"
+    eng.apply_config({"country": "CO"}, force_demo=True)
+    assert eng.country_filter == ""                  # TIDAL's market is not a filter
+    eng.set_country("PR")
+    saved = json.loads((tmp_path / "config.json").read_text())
+    assert saved["country"] == "CO" and saved["country_filter"] == "PR"

@@ -123,6 +123,19 @@ def family_label(name: str) -> str:
     return family_of([(low, 1)])
 
 
+def _country(artist: dict) -> str:
+    """2-letter country of a MusicBrainz artist: its own 'country', else the
+    country of its area (a band from Medellín is from CO)."""
+    cc = (artist.get("country") or "").upper()
+    if len(cc) == 2 and cc not in ("XW", "XE", "XU"):   # XW = worldwide, XE = Europe: not a country
+        return cc
+    for key in ("area", "begin-area"):
+        codes = ((artist.get(key) or {}).get("iso-3166-1-codes") or [])
+        if codes and len(codes[0]) == 2:
+            return codes[0].upper()
+    return ""
+
+
 def genre_fit(a: str | None, b: str | None) -> float | None:
     """1 same family, 0.7 neighbour, 0 a jump; None if either is unknown."""
     if not a or not b:
@@ -299,9 +312,17 @@ class Genres:
         """Family already known for this artist ('' = looked up, unknown); None = not yet."""
         with self._lock:
             hit = self._cache.get(self._fam_key(artist))
-        if not hit or (not hit.get("fam") and time.time() - hit.get("at", 0) >= MISS_RETRY):
-            return None
+        if not hit or hit.get("v") != 2 or (not hit.get("fam") and time.time() - hit.get("at", 0) >= MISS_RETRY):
+            return None   # v2 also keeps the artist's country: older entries are looked up once more
         return hit.get("fam", "")
+
+    def country_cached(self, artist: str) -> str | None:
+        """Artist's country as a 2-letter code ('CO', 'PR'…), '' if MusicBrainz
+        doesn't say, None if not looked up yet."""
+        if self.family_cached(artist) is None:
+            return None
+        with self._lock:
+            return (self._cache.get(self._fam_key(artist)) or {}).get("cc", "")
 
     def artist_family(self, artist: str, isrc: str = "", title: str = "") -> str:
         """Broad family of an artist: MusicBrainz tags (what people file them
@@ -313,7 +334,7 @@ class Genres:
         name = _first_artist(artist or "").strip()
         if not name:
             return ""
-        fam = ""
+        fam, cc = "", ""
         try:
             q = name.replace('"', " ").replace("\\", " ")
             res = self._mb("/artist", {"query": f'artist:"{q}"', "limit": 3}) or {}
@@ -323,6 +344,7 @@ class Genres:
                 if int(a.get("score") or 0) < 90 or not got or not (want == got or want in got or got in want):
                     continue
                 fam = family_of([(t.get("name", ""), int(t.get("count") or 1)) for t in a.get("tags") or []])
+                cc = _country(a)
                 break
         except (requests.RequestException, RuntimeError, ValueError) as e:
             log.info("musicbrainz artist %s: %s", name, e)
@@ -333,7 +355,7 @@ class Genres:
                 log.info("deezer genre for family failed for %s: %s", name, e)
                 return ""   # not cached: try again later
         with self._lock:
-            self._cache[self._fam_key(artist)] = {"fam": fam, "at": int(time.time())}
+            self._cache[self._fam_key(artist)] = {"fam": fam, "cc": cc, "at": int(time.time()), "v": 2}
             self._save()
         return fam
 

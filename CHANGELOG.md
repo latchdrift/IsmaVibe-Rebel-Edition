@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0
+
+- **Styles and Colors, by [SERRAFON](https://github.com/SERRAFON).** Two new buttons in the header:
+  - **Estilos**: *Original* (records around the turntable), *Row* (a bigger turntable with the records in a row below, best first) or *List* (the records in a column on the right, best on top).
+  - **Colores**: the palette of the whole room, background included: Original, Ocean, Fire, Emerald, or **To the beat**, where each song takes the color of its key on the Camelot wheel (keys that mix well get neighbouring colors), the background light pulses on its BPM and the colors drift bar by bar while it plays.
+  - Each screen remembers its choice. Night mode always wins; picking a color turns it off. Menus work with the TV remote and the keyboard.
+  - Performance: the layouts cost nothing extra. *To the beat* animates one full-screen light layer on the beat (GPU, very light) and changes the colors once per bar; in lite mode (weak TVs) the pulse is off.
+- On phones, the zone selector keeps a minimum width so its name stays readable.
+- **Country filter (🌎).** A new selector next to *All / Keep / Raise / Lower* lists the countries of the artists in the song's radio, with flags and counts. Pick one and only its artists show, searched across the whole radio (about 24 songs), not just the 6-8 records on screen. It combines with *Keep*. The choice is shared by every screen and remembered. **Auto-DJ** gives that country priority and, if the radio has none, keeps the music going with the rest. The playing artist's country shows as a flag chip next to BPM and key.
+- The country comes from MusicBrainz, in the same lookup as the genre: no extra requests. Artists cached by the previous version are looked up once more to get it. Collaborations count the first artist; artists MusicBrainz doesn't place stay without a country.
+- **iPhone and iPad:** "Add to Home Screen" in Safari now opens VibeDeck like an app, with its own icon and full screen.
+- Performance: no extra network for new artists; the first time after updating, cached artists are asked again one per second in the background. Nothing changes on the TV or the phone (a dropdown and a few chips).
+
 ## 0.4.1
 
 - **Volume on touch screens: − / + buttons.** On phones and tablets the volume slider is replaced by two buttons, so Android's "swipe up to go home" gesture can't change the volume by accident. Each tap moves 2 points below 20 (where each point is louder) and 5 above. The PC and the TV keep the slider.

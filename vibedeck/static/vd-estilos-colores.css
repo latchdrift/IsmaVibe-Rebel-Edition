@@ -1,0 +1,61 @@
+/* VibeDeck · Estilos y Colores
+   ---------------------------------------------------------------
+   Load this file in <head> BEFORE the page's own <style>, so the
+   night mode rules (html.night …) still win over a color theme.
+   Needs the accent colors as r g b variables (--a1 --a2 --a3) and
+   --tint1 --tint2 --litebg --litebg2 in :root; see INTEGRACION.md. */
+
+/* the progress ring, the stylus and every accent follow the theme */
+#ring .g1{stop-color:var(--acc)} #ring .g2{stop-color:var(--acc2)}
+#arm .stylus{fill:var(--acc)}
+/* a colored light over the blurred cover: the theme tints the whole room, background included */
+#tint{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 30%,var(--tint1),transparent 62%),radial-gradient(ellipse at 78% 82%,var(--tint2),transparent 58%)}
+@property --tint1{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+@property --tint2{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+html{transition:--tint1 1.6s ease,--tint2 1.6s ease}
+html[data-theme="oceano"]{--acc:#22d3ee;--acc2:#3b82f6;--a1:34 211 238;--a2:59 130 246;--a3:186 230 253;
+  --tint1:rgba(14,140,180,.42);--tint2:rgba(37,80,235,.36);--bg:#060a12;--litebg:#0b2236;--litebg2:#08131f}
+html[data-theme="fuego"]{--acc:#ff8a1f;--acc2:#ff2e4d;--a1:255 138 31;--a2:255 46 77;--a3:255 214 170;
+  --tint1:rgba(255,110,10,.34);--tint2:rgba(205,20,60,.34);--bg:#0f0806;--litebg:#2c150a;--litebg2:#180b07}
+html[data-theme="esmeralda"]{--acc:#34e89e;--acc2:#14b8c4;--a1:52 232 158;--a2:20 184 196;--a3:190 250 222;
+  --tint1:rgba(16,185,129,.32);--tint2:rgba(13,130,150,.34);--bg:#05100c;--litebg:#0c261b;--litebg2:#08160f}
+/* "Al ritmo": colors set by the script from the song's key and tempo; the light pulses on the beat */
+html[data-theme="musica"]{--bg:#08070c}
+html[data-theme="musica"] #tint{animation:beat var(--beat,.5s) ease-out infinite;animation-play-state:paused}
+html[data-theme="musica"].isplaying #tint{animation-play-state:running}
+@keyframes beat{0%{opacity:1}55%{opacity:.62}100%{opacity:.9}}
+html.lite[data-theme="musica"] #tint{animation:none}
+html.night #tint{display:none}
+
+/* header buttons with a word: Estilos, Colores */
+.ib.tx{width:auto;padding:0 12px 0 10px;gap:7px;display:flex;align-items:center;font-size:13px;font-weight:700}
+.ib.tx.on{background:linear-gradient(90deg,rgb(var(--a1) / .28),rgb(var(--a2) / .22));border-color:rgb(var(--a3) / .35)}
+@media (max-width:560px){ .ib.tx span{display:none} .ib.tx{width:40px;padding:0;justify-content:center} }
+/* little menus that open under their button */
+.pop{position:fixed;z-index:14;display:none;width:min(300px,92vw);padding:10px;border-radius:18px;
+  background:rgba(18,18,26,.97);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.6);animation:popin .16s ease-out}
+.pop.on{display:block}
+@keyframes popin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.pop h5{margin:4px 8px 8px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:12px;text-align:left}
+.opt:hover{background:rgba(255,255,255,.06)}
+.opt.on{background:linear-gradient(90deg,rgb(var(--a1) / .24),rgb(var(--a2) / .18))}
+.opt b{display:block;font-size:14px}
+.opt small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px;line-height:1.25}
+.opt .pic{flex:none;width:46px;height:34px;color:var(--txt)}
+.opt .sw{flex:none;width:34px;height:34px;border-radius:50%;margin:0 6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.opt .ok{margin-left:auto;opacity:0;color:var(--acc);font-weight:900}
+.opt.on .ok{opacity:1}
+
+/* Estilo "Fila" and "Lista": the same records, placed differently by layout() */
+#stage.lay-list .sat{flex-direction:row;align-items:center;gap:var(--gap,12px);padding:6px 14px 6px 6px;border-radius:999px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.05);text-align:left}
+#stage.lay-list .sdisc{width:var(--sd);flex:none}
+#stage.lay-list .slabel{margin:0;text-align:left;max-width:none;flex:1;min-width:0}
+/* the vibe ring goes to the end of the row, so it never covers the title */
+#stage.lay-list .sat{padding-right:calc(var(--bs) + 24px)}
+#stage.lay-list .badge{width:var(--bs);top:50%;margin-top:calc(var(--bs) / -2);right:auto;left:calc(var(--rw) - var(--bs) - 20px)}
+#stage.lay-list .sat:active .sdisc{transform:scale(.94)}
+html.lite #stage.lay-list .sat{background:rgba(255,255,255,.06)}
+
