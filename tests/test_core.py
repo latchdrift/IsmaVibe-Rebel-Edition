@@ -1138,3 +1138,29 @@ def test_artist_card_never_shows_musicbrainz_errors(tmp_path):
     ai = ArtistInfo(G(), tmp_path / "a.json")
     a = ai.get("Nadie")
     assert a == {"found": False, "name": "Nadie"} and "nadie" not in ai._cache       # no error text, retried next tap
+
+
+def test_heartbeat_once_a_day_with_a_random_install_number(tmp_path):
+    from vibedeck.heartbeat import Heartbeat
+    clock = [1_000_000.0]
+    hb = Heartbeat(tmp_path / "vibedeck-id.json", "rebel", "9.9.9", now=lambda: clock[0])
+    first = hb.due()
+    assert first["due"] and first["url"].startswith("https://vibedeck-latchdrift.goatcounter.com/count?p=/rebel/")
+    assert "t=rebel%209.9.9" in first["url"]
+    assert hb.due() == {"due": False}                     # a second screen right after: nothing
+    clock[0] += 23 * 3600
+    assert hb.due() == {"due": False}
+    again = Heartbeat(tmp_path / "vibedeck-id.json", "rebel", "9.9.9", now=lambda: clock[0])
+    clock[0] += 2 * 3600                                    # 25 h later, after a restart: due again
+    second = again.due()
+    assert second["due"] and second["url"].split("&")[0] == first["url"].split("&")[0]   # same install number
+    import json
+    saved = json.loads((tmp_path / "vibedeck-id.json").read_text())
+    assert set(saved) == {"id", "last"} and len(saved["id"]) == 16    # nothing else is kept
+
+
+def test_heartbeat_off_in_demo():
+    from vibedeck import server
+    eng, srv = server.build(server.load_config(__import__("pathlib").Path("/nonexistent.json")) | {"port": 0, "host": "127.0.0.1"}, demo=True)
+    assert eng.heartbeat is None
+    srv.server_close()

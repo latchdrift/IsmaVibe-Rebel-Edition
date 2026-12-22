@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- **Active-user count.** Once every 24 hours, VibeDeck sends one tiny signal so we can know how many people are really using it. It carries only a random install number (made the first time VibeDeck runs, it says nothing about you), the edition and the version. No personal information, no songs, no history, no cookies. It goes to [GoatCounter](https://www.goatcounter.com), an open-source counter that doesn't store IP addresses, set up to keep nothing else (no browser, screen, country or language). Demo mode sends nothing. Details in the README.
+- Performance: a request of a few bytes once a day, plus a local check with the PC every hour. Nothing on the TV.
+
 ## 0.6.0
 
 - **DJ mode (🎧).** A pixel-art DJ fills the whole screen and plays the music for you, like Google's "I'm feeling lucky": put on one song, trust the DJ, and he keeps going in that vibe (it turns on Auto-DJ **always** + **Keep**, and puts back what you had when you leave).

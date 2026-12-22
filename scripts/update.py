@@ -28,7 +28,7 @@ REPO = "latchdrift/VibeDeck-Rebel-Edition"
 UA = "VibeDeck-updater"
 
 # never replaced, even if a release ever carried them
-KEEP = {"config.json", "vibedeck-pear.json", "vibedeck-features.json", "vibedeck-features.tmp",
+KEEP = {"config.json", "vibedeck-id.json", "vibedeck-pear.json", "vibedeck-features.json", "vibedeck-features.tmp",
         "vibedeck-lyrics.json", "vibedeck-genres.json", "vibedeck-artists.json",
         "vibedeck-signing.p12", "vibedeck-signing.b64.txt"}
 # not needed on the PC (the Android app, CI) and the .bat that is running right now

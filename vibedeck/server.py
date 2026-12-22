@@ -22,6 +22,7 @@ from .audio_features import AudioFeatures
 from .lyrics import DemoLyrics, Lyrics
 from .genres import DemoGenres, Genres
 from .autodj import AutoDJ
+from .heartbeat import Heartbeat
 from .vibe import annotate, camelot
 from .genres import family_label, genre_fit
 from . import tv_audio
@@ -129,6 +130,7 @@ class Engine:
             self.genres = Genres(base / "vibedeck-genres.json", gsb_key=cfg.get("getsongbpm_api_key", ""))
         # the ⓘ card: members (MusicBrainz) and a short review (Wikipedia)
         self.artists = DemoArtistInfo() if self.demo else ArtistInfo(self.genres, base / "vibedeck-artists.json")
+        self.heartbeat = None if self.demo else Heartbeat(base / "vibedeck-id.json", "rebel", __version__)
         self.n = int(cfg.get("suggestions", 8))
         self.auto_match = bool(cfg.get("auto_match", True))
         with self._lock:
@@ -548,6 +550,9 @@ def make_handler(engine: Engine):
                     return
                 if u.path == "/api/autodj":
                     return self._json(engine.autodj.status())
+                if u.path == "/api/beat":       # active-user count, once a day (see heartbeat.py)
+                    hb = getattr(engine, "heartbeat", None)
+                    return self._json(hb.due() if hb else {"due": False})
                 if u.path == "/api/health":
                     return self._json({"ok": True, "version": __version__})
                 return self._json({"error": "not found"}, 404)

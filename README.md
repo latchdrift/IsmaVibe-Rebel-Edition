@@ -82,6 +82,15 @@ Everything can also be set from the console's settings page. The Pear access tok
 
 Light on the console: small local requests to Pear and a few lookups per song, all cached. Pear Desktop itself is a full browser running YouTube Music, so the PC does the heavy lifting.
 
+## Active-user count
+
+VibeDeck collects **no personal information**. Once every 24 hours, your VibeDeck sends one tiny signal (from one of its open screens; the PC makes sure it's only once a day for the whole install) so I can know how many people are actually using it. The signal carries only:
+
+- a random install number, made the first time VibeDeck runs (it says nothing about you, your PC, your music or your home),
+- the edition and the version.
+
+That's all. No names, no songs, no listening history, no device details, no cookies. The count goes to [GoatCounter](https://www.goatcounter.com), an open-source counter: like any website it sees the IP address that sends the signal, and [it doesn't store it](https://www.goatcounter.com/help/sessions). The random number lives in `vibedeck-id.json` next to your config; delete that file and you get a new one. The code is in [`vibedeck/heartbeat.py`](vibedeck/heartbeat.py). Demo mode sends nothing.
+
 ## Honest notes
 
 - Pear Desktop and ytmusicapi are community projects, not official. If Google changes YouTube Music, they may break until the community fixes them.
@@ -140,6 +149,8 @@ Idea, design and decisions by latchdrift, with AI as a coding copilot.
 **En el TV:** instala **VibeDeck Rebel** desde el [último release](https://github.com/latchdrift/VibeDeck-Rebel-Edition/releases/latest) (`VibeDeck-Rebel-vX.Y.Z.apk`). Ábrela con VibeDeck corriendo en el PC: encuentra el PC sola en tu Wi-Fi. Si no lo encuentra, escribe la dirección "From the tablet" que muestra la ventana del PC.
 
 **Qué hace:** lo mismo que VibeDeck para Sonos. Sugerencias desde la radio de YouTube Music con puntaje de vibra, cola con *Poner después de esta*, *Sonar ya* y *Al final*, Auto-DJ (*Siempre* por defecto, respetando lo que encole la gente), género y subgéneros, modo letra, modo noche, guía rápida y manejo con el control del TV.
+
+**Conteo de usuarios activos:** VibeDeck **no recolecta información personal**. Cada 24 horas, tu VibeDeck envía una sola señal diminuta (desde una de sus pantallas abiertas; el PC se asegura de que sea una sola al día por instalación) para saber cuántas personas lo están usando. Lleva solamente un número de instalación al azar (creado la primera vez que corre VibeDeck; no dice nada de ti, de tu PC, de tu música ni de tu casa), la edición y la versión. Eso es todo: ni nombres, ni canciones, ni historial, ni datos del equipo, ni cookies. El conteo llega a [GoatCounter](https://www.goatcounter.com), un contador de código abierto: como cualquier sitio web ve la IP que envía la señal, y [no la guarda](https://www.goatcounter.com/help/sessions). El número vive en `vibedeck-id.json` junto a tu configuración; si borras ese archivo, se crea uno nuevo. El código está en [`vibedeck/heartbeat.py`](vibedeck/heartbeat.py). El modo demo no envía nada.
 
 **Notas honestas:** Pear Desktop y ytmusicapi son proyectos de la comunidad, no oficiales, y se pueden romper si Google cambia algo. VibeDeck nunca reproduce ni descarga audio de YouTube: solo le dice a Pear qué encolar. YouTube y YouTube Music son marcas de Google LLC; este proyecto no tiene relación con Google.
 

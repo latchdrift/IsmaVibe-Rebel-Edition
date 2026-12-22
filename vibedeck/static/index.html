@@ -966,6 +966,9 @@ async function loadSugg(refresh){
   setTimeout(() => { renderSugg(); renderState(); }, 250);
 }
 
+// active-user count: the PC says when its once-a-day signal is due; it carries only a random install number, the edition and the version
+async function beat(){ try { const b = await api("/api/beat"); if (b.due && b.url) new Image().src = b.url + "&rnd=" + Math.random().toString(36).slice(2); } catch(e){} }
+setTimeout(beat, 8000); setInterval(beat, 3600000);
 async function poll(){
   try{
     S = await api("/api/state");
