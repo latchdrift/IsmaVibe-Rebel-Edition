@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="/static/vd-i18n.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b10">
@@ -129,7 +130,37 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .now{min-width:0}
 #title{margin:0;font-size:clamp(16px,1.6vw,20px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sub{color:var(--mut);font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sub{color:var(--mut);font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.subrow{display:flex;align-items:center;gap:8px;min-width:0}
+#ainfo{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mut);background:none;color:var(--txt);
+  font:italic 700 13px/1 Georgia,serif;display:grid;place-items:center;cursor:pointer;padding:0}
+#ainfo:hover,#ainfo:focus-visible{border-color:var(--acc);color:var(--acc)}
+#ainfo[hidden]{display:none}
+/* the ⓘ card: same look as the quick guide */
+#artcard{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px}
+#artcard.on{display:flex}
+#artcard .ac{width:min(640px,100%);max-height:100%;overflow:auto;background:#15131b;border:1px solid rgba(255,255,255,.1);
+  border-radius:22px;padding:22px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative}
+#artcard .acx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--txt);font-size:18px;cursor:pointer}
+#artcard h2{margin:0 40px 2px 0;font-size:24px}
+#artcard .meta{color:var(--mut);font-size:13px;margin-bottom:14px}
+#artcard h4{margin:14px 0 6px;font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+#artcard .mem{display:flex;flex-wrap:wrap;gap:6px}
+#artcard .mem span{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px}
+#artcard .mem span small{color:var(--mut);margin-left:4px}
+#artcard .mem.past span{opacity:.7}
+#artcard .bio{font-size:14.5px;line-height:1.5;margin:0}
+#artcard .src{font-size:11.5px;color:var(--mut);line-height:1.45;flex:1;min-width:0}
+/* VibeDeck's own mark in the corner: the card never forgets whose it is */
+#artcard .acfoot{display:flex;align-items:flex-end;gap:16px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+#artcard .acbrand{flex:none;display:flex;align-items:center;gap:9px;margin-left:auto;opacity:.95}
+#artcard .acbrand img{width:30px;height:30px;animation:acspin 6s linear infinite}
+html.lite #artcard .acbrand img{animation:none}
+@keyframes acspin{to{transform:rotate(360deg)}}
+#artcard .acbrand .logo{font-size:17px}
+#artcard .src a{color:var(--txt)}
+#artcard .load{color:var(--mut);font-size:14px;padding:18px 0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#ddd;white-space:nowrap}
 .chip.k{background:rgb(var(--a2) / .25);color:rgb(var(--a3))}
@@ -350,6 +381,14 @@ html.lite .vinyl{box-shadow:inset 0 0 0 2px rgba(255,255,255,.04);will-change:tr
 html.lite #lp::before{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 18px 50px rgba(0,0,0,.65)}
 html.lite .sdisc .vinyl{animation:none}
 html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opacity:.7}
+/* Modo DJ button: a short flash of light every 1.5 minutes, to invite people to try it */
+#djbtn{position:relative;overflow:hidden;animation:djglow 90s ease-out 8s infinite}
+#djbtn::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-160%) skewX(-18deg);
+  animation:djshine 90s ease-in-out 8s infinite}
+@keyframes djshine{0%{transform:translateX(-160%) skewX(-18deg)}1.3%{transform:translateX(330%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes djglow{0%,2.6%,100%{box-shadow:none;color:inherit}0.9%{box-shadow:0 0 0 2px rgb(var(--a1) / .8),0 0 22px rgb(var(--a1) / .75);color:#fff}}
+html.djon #djbtn,html.djon #djbtn::after{animation:none}
 </style>
 <script>
   // Visual effects: full or lite. Decided per screen (kept in this browser/app):
@@ -400,7 +439,8 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     </div>
     <button class="ib" id="lyr" title="Letra de la canción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M18 17.5V5l3 1.2"/><circle cx="16" cy="17.5" r="2.5"/></svg></button>
     <button class="ib" id="tva" hidden title="Escuchar aquí: el sonido de Pear sale por este equipo (TV, tablet…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-    <button class="ib tx" id="temas" title="Temas: estilos (cómo se acomodan los discos) y colores del entorno" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg><span>Temas</span></button>
+    <button class="ib" id="djbtn" title="Modo DJ: el DJ pone la música por ti" aria-label="Modo DJ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></button>
+    <button class="ib tx" id="temas" title="Temas: estilos (cómo se acomodan los discos), colores del entorno e idioma" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg><span>Temas</span></button>
     <button class="ib" id="night" title="Modo noche: todo en escala de grises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="ib" id="help" title="Guía rápida: qué significa cada símbolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg></button>
     <button class="ib" id="refresh" title="Nuevas sugerencias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
@@ -451,7 +491,7 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
   <div class="transport">
     <div class="now">
       <h1 id="title">Conectando…</h1>
-      <div id="sub"></div>
+      <div class="subrow"><div id="sub"></div><button id="ainfo" title="Quién es este artista: integrantes y una breve reseña" aria-label="Información del artista" hidden>i</button></div>
       <div class="chips" id="curchips"></div>
       <div class="genre" id="genre"></div>
     </div>
@@ -471,6 +511,7 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
   </div>
 </div>
 
+<div id="artcard" role="dialog" aria-label="Información del artista"><div class="ac" id="acbody"></div></div>
 <div id="guide" role="dialog" aria-label="Guía rápida"><div class="gp">
   <h2>Guía rápida de Vibe<b>Deck</b></h2>
   <p class="gs">Qué significa cada cosa. La vuelves a ver cuando quieras con el botón <b>?</b> de arriba.</p>
@@ -509,6 +550,8 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
   <div class="gg">
     <div class="gi"><div class="sym"><span class="chip">Subir ⇧</span></div>
       <p><b>Todo / Mantener / Subir / Bajar</b> resalta los discos con esa energía y apaga los demás, sin moverlos de su sitio. <b>Mantener</b> además se queda en el mismo tipo de música (o uno vecino: rock con metal, salsa con merengue…), y el Auto-DJ también lo respeta.</p></div>
+    <div class="gi"><div class="sym"><span class="chip" style="font:italic 700 14px Georgia,serif">i</span></div>
+      <p><b>Info del artista</b>: junto al nombre de quien suena. Muestra los integrantes de la banda (Wikidata) y una breve reseña de Wikipedia, con el enlace al artículo.</p></div>
     <div class="gi"><div class="sym"><span class="chip">🌎</span></div>
       <p><b>País</b>: solo artistas de ese país. Busca en toda la radio de la canción, no solo en los discos de la pantalla, y el Auto-DJ les da prioridad (si no hay ninguno, la música sigue con los demás).</p></div>
     <div class="gi"><div class="sym"><span class="chip" style="background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff">Auto-DJ</span></div>
@@ -524,7 +567,9 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
     <div class="gi"><div class="sym"><span class="chip">🔊</span></div>
       <p><b>Escuchar aquí</b>: el sonido de Pear sale también por este equipo (la TV, una tablet…), solo el de Pear, nada más del PC. Llega medio segundo después; baja el volumen del PC para no oírlo doble. Se recuerda en cada pantalla.</p></div>
     <div class="gi"><div class="sym"><span class="chip">Temas</span></div>
-      <p><b>Temas</b>: dos secciones en un solo botón. <b>Estilos</b>: Original (discos alrededor), Fila (disco grande y los demás en fila abajo) o Lista (los demás en columna a la derecha). <b>Colores</b>: Original, Océano, Fuego, Esmeralda o <b>Al ritmo de la música</b>, que da a cada canción el color de su tonalidad, late con su tempo y va cambiando mientras suena. Se recuerda en cada pantalla.</p></div>
+      <p><b>Temas</b>: tres secciones en un solo botón. <b>Estilos</b>: Original (discos alrededor), Fila (disco grande y los demás en fila abajo) o Lista (los demás en columna a la derecha). <b>Colores</b>: Original, Océano, Fuego, Esmeralda o <b>Al ritmo de la música</b>, que da a cada canción el color de su tonalidad, late con su tempo y va cambiando mientras suena. <b>Idioma</b>: automático, español o inglés. Se recuerda en cada pantalla.</p></div>
+    <div class="gi"><div class="sym"><span class="chip">🎧</span></div>
+      <p><b>Modo DJ</b>: un DJ en pixeles llena la pantalla y pone la música por ti. Pon una canción y él sigue con esa vibra (Auto-DJ <b>siempre</b> + <b>Mantener</b>); se mueve al ritmo de cada canción y se queda quieto cuando la música para. Abajo a la derecha: BPM, tonalidad, la hora y tu ciudad. Al salir, todo vuelve como estaba.</p></div>
     <div class="gi"><div class="sym"><span class="chip">☾</span></div>
       <p><b>Modo noche</b>: todo en escala de grises, sin colores. Se recuerda en cada pantalla.</p></div>
     <div class="gi"><div class="sym"><span class="chip">⚙ ⛶</span></div>
@@ -571,6 +616,11 @@ html.lite #app.offline #stage,html.lite #app.offline .transport{filter:none;opac
   <button class="opt" data-th="musica" role="menuitemradio"><i class="sw" style="background:conic-gradient(#ff3d7f,#ff8a1f,#ffe14d,#34e89e,#22d3ee,#7c5cff,#ff3d7f)"></i>
     <span><b>Al ritmo de la música</b><small>El fondo cambia de color con cada canción y late con su tempo</small></span><span class="ok">✓</span></button>
 </section>
+<section class="lang"><h5>Idioma</h5><div class="langs">
+  <button class="opt" data-lang="auto" role="menuitemradio"><span><b>Automático</b><small>Según el idioma de este equipo</small></span><span class="ok">✓</span></button>
+  <button class="opt" data-lang="es" role="menuitemradio"><span><b class="notr">Español</b></span><span class="ok">✓</span></button>
+  <button class="opt" data-lang="en" role="menuitemradio"><span><b class="notr">English</b></span><span class="ok">✓</span></button>
+</div></section>
 </div></div>
 <div id="toast"></div>
 
@@ -768,6 +818,7 @@ function renderState(){
   $("#ppi").innerHTML = playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
   $("#title").textContent = S.title || "Nada sonando";
   $("#sub").textContent = [S.artist, S.album].filter(Boolean).join(" · ");
+  $("#ainfo").hidden = !S.artist;
   const art = (sugg.current && sugg.current.cover && sugg._key === (S.tidal_id || (S.artist + "|" + S.title))) ? sugg.current.cover : (S.art || ytThumb(S.tidal_id) || PLACE);
   if ($("#art").dataset.src !== art){
     const a = $("#art");
@@ -810,7 +861,7 @@ function satHTML(t, idx){
 
 let matchRev = null;
 // ---- country: names in Spanish from the browser itself, flags from the 2-letter code
-const regionName = (() => { try { const d = new Intl.DisplayNames(["es"], {type: "region"}); return c => { try { return d.of(c) || c; } catch(e){ return c; } }; } catch(e){ return c => c; } })();
+const regionName = (() => { try { const d = new Intl.DisplayNames([window.VDLANG || "es"], {type: "region"}); return c => { try { return d.of(c) || c; } catch(e){ return c; } }; } catch(e){ return c => c; } })();
 const flag = c => /^[A-Z]{2}$/.test(c || "") ? String.fromCodePoint(...[...c].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : "";
 let country = "", countryAt = 0;
 function fillCountries(){
@@ -1072,7 +1123,9 @@ let seekDrag = null;
 let kbMode = false, sheetFrom = null;
 const DIRS = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
 function layer(){
+  if (window.VDDJ && VDDJ.isOpen()) return VDDJ.el;                 // Modo DJ covers everything
   if (window.VDMenu && VDMenu.isOpen()) return VDMenu.isOpen();     // an open Estilos / Colores menu
+  if ($("#artcard").classList.contains("on")) return $("#artcard");
   if ($("#guide").classList.contains("on")) return $("#guide");
   if ($("#sheet").classList.contains("on")) return $("#sheet");
   if ($("#qpanel").classList.contains("on")) return $("#qpanel");
@@ -1080,7 +1133,7 @@ function layer(){
 }
 function focusables(root){
   return [...root.querySelectorAll("a[href],button,select,input,[tabindex='0']")].filter(el => {
-    if (el.disabled || el.closest("#sheet,#qpanel,#guide,.pop") && root === document) return false;
+    if (el.disabled || el.closest("#sheet,#qpanel,#guide,#artcard,#djm,.pop") && root === document) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
   });
@@ -1115,6 +1168,7 @@ addEventListener("keydown", e => {
   const el = document.activeElement;
   if (el && el.id === "vol" && d[0]) return;                     // left/right changes the volume
   if (el && el.id === "seek" && d[0]){ e.preventDefault(); seekBy(d[0] * 10); return; }
+  if (layer() === $("#artcard") && d[1]){ e.preventDefault(); $("#artcard .ac").scrollBy({top: d[1] * 140, behavior: "smooth"}); return; }
   if (layer() === $("#guide")){ e.preventDefault(); if (d[1]) $("#guide .gp").scrollBy({top: d[1] * 160, behavior: "smooth"}); return; }
   if (layer() === $("#qpanel") && d[1]){ e.preventDefault(); $("#qlist").scrollBy({top: d[1] * 140, behavior: "smooth"}); return; }
   e.preventDefault();
@@ -1282,6 +1336,64 @@ document.addEventListener("pointerdown", wakeSound); document.addEventListener("
 $("#night").onclick = () => { const on = !document.documentElement.classList.contains("night"); setNight(on); toast(on ? "🌙 Modo noche" : "Colores de vuelta"); };
 $("#night").classList.toggle("on", document.documentElement.classList.contains("night"));
 
+// ---- ⓘ: who is this artist (members from MusicBrainz, short review from Wikipedia)
+let artFrom = null, artReq = 0;
+function openArtist(){
+  const name = S && S.artist;
+  if (!name) return;
+  artFrom = document.activeElement;
+  const me = ++artReq, box = $("#acbody");
+  box.innerHTML = `<button class="acx" aria-label="Cerrar">✕</button><h2>${esc(name.split(/,|&| feat\.| ft\./i)[0].trim())}</h2><div class="load">Buscando quién es…</div>` + foot("");
+  $("#artcard").classList.add("on");
+  box.querySelector(".acx").focus({preventScroll: true});
+  fetch("/api/artist?name=" + encodeURIComponent(name) + "&lang=" + (window.VDLANG || "es"), {cache: "no-store"}).then(r => r.json()).then(a => {
+    if (me !== artReq || !$("#artcard").classList.contains("on")) return;
+    box.innerHTML = artistHtml(a);
+    box.querySelector(".acx").focus({preventScroll: true});
+  }).catch(() => { if (me === artReq) box.querySelector(".load").textContent = "No se pudo consultar ahora. Intenta en un momento."; });
+}
+// VibeDeck's logo (the same as the header's, so each edition shows its own) for the card's corner
+function brandHtml(){
+  return `<div class="acbrand"><img src="/static/icon.svg" alt=""><div class="logo">${$(".logo").innerHTML}</div></div>`;
+}
+function foot(src){ return `<div class="acfoot"><div class="src">${src}</div>${brandHtml()}</div>`; }
+function artistHtml(a){
+  const x = `<button class="acx" aria-label="Cerrar">✕</button>`;
+  if (!a.found) return x + `<h2>${esc(a.name || "")}</h2><div class="load">No encontré información sobre este artista en Wikipedia.</div>` + foot("");
+  const years = a.begin ? (a.begin + (a.end ? "–" + a.end : a.ended ? "" : "–hoy")) : "";
+  const where = a.country ? `${flag(a.country)} ${esc(regionName(a.country))}` : esc(a.area || "");
+  const EN = window.VDLANG === "en";
+  const meta = [a.kind === "group" ? (EN ? "Band" : "Banda") : (EN ? "Artist" : "Artista"), where,
+                years ? (a.kind === "group" ? (EN ? "active " : "activa ") : "") + years.replace("hoy", EN ? "today" : "hoy") : ""].filter(Boolean).join(" · ");
+  const mem = m => `<span>${esc(m.name)}${m.roles && m.roles.length ? `<small>${esc(m.roles.join(", "))}</small>` : ""}${m.ended && (m.begin || m.end) ? `<small>${esc([m.begin, m.end].filter(Boolean).join("–"))}</small>` : ""}</span>`;
+  const now = (a.members || []).filter(m => !m.ended), past = (a.members || []).filter(m => m.ended);
+  let h = x + `<h2>${esc(a.name)}</h2><div class="meta">${meta}</div>`;
+  if (now.length) h += `<h4>Integrantes</h4><div class="mem">${now.map(mem).join("")}</div>`;
+  if (past.length) h += `<h4>${now.length ? "Antes estuvieron" : "Integrantes"}</h4><div class="mem past">${past.map(mem).join("")}</div>`;
+  if (a.bio) h += `<h4>Reseña</h4><p class="bio">${esc(a.bio)}</p>`;
+  else if (!(a.members || []).length) h += `<div class="load">No hay reseña ni integrantes registrados todavía.</div>`;
+  const src = [];
+  const other = a.bio_lang && a.bio_lang !== (EN ? "en" : "es");
+  if (a.wiki_url) src.push(EN
+    ? `Review: <a href="${esc(a.wiki_url)}" target="_blank" rel="noopener">“${esc(a.wiki_title || a.name)}” on Wikipedia${other ? " (in Spanish)" : ""}</a>, text under the <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> license, summarized.`
+    : `Reseña: <a href="${esc(a.wiki_url)}" target="_blank" rel="noopener">«${esc(a.wiki_title || a.name)}» en Wikipedia${other ? " (en inglés)" : ""}</a>, texto bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, resumido.`);
+  const data = [a.wd_url ? `<a href="${esc(a.wd_url)}" target="_blank" rel="noopener">Wikidata</a>` : "", a.mb_url ? `<a href="${esc(a.mb_url)}" target="_blank" rel="noopener">MusicBrainz</a>` : ""].filter(Boolean);
+  if (data.length) src.push(`${EN ? "Members and data" : "Integrantes y datos"}: ${data.join(EN ? " and " : " y ")}.`);
+  return h + foot(src.join("<br>"));
+}
+function closeArtist(){
+  artReq++;
+  $("#artcard").classList.remove("on");
+  if (kbMode) (artFrom && document.contains(artFrom) ? artFrom : $("#ainfo")).focus();
+}
+$("#ainfo").onclick = openArtist;
+// Temas → Idioma
+document.querySelectorAll(".opt[data-lang]").forEach(b => {
+  b.classList.toggle("on", b.dataset.lang === (window.VDLANG_PICK || "auto"));
+  b.addEventListener("click", () => window.VDLangSet && VDLangSet(b.dataset.lang));
+});
+$("#artcard").addEventListener("click", e => { if (e.target.id === "artcard" || e.target.closest(".acx")) closeArtist(); });
+
 // ---- quick guide: shown once per screen, then from the ? button
 let guideFrom = null;
 function openGuide(){
@@ -1304,7 +1416,9 @@ function maybeGuide(){
 }
 
 window.vdBack = () => {
+  if (window.VDDJ && VDDJ.close()) return true;
   if (window.VDMenu && VDMenu.close(true)) return true;
+  if ($("#artcard").classList.contains("on")){ closeArtist(); return true; }
   if ($("#guide").classList.contains("on")){ closeGuide(); return true; }
   if ($("#sheet").classList.contains("on")){ $("#sheet").classList.remove("on"); sheetFrom && sheetFrom.focus(); return true; }
   if ($("#qpanel").classList.contains("on")){ closeQueue(); $("#qbtn").focus(); return true; }
@@ -1412,5 +1526,6 @@ try { if (localStorage.getItem("vdLyrics") === "1") setLyrics(true); } catch(e){
 <script src="/static/vd-menu.js"></script>
 <script src="/static/vd-estilos.js"></script>
 <script src="/static/vd-colores.js"></script>
+<script src="/static/vd-dj.js"></script>
 </body>
 </html>

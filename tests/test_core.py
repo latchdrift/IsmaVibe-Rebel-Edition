@@ -1063,3 +1063,78 @@ def test_country_filter_never_touches_tidal_country(tmp_path):
     eng.set_country("PR")
     saved = json.loads((tmp_path / "config.json").read_text())
     assert saved["country"] == "CO" and saved["country_filter"] == "PR"
+
+
+class _R:
+    def __init__(self, b, code=200): self.b, self.status_code = b, code
+    def json(self): return self.b
+    def raise_for_status(self):
+        if self.status_code >= 400: raise __import__("requests").HTTPError(str(self.status_code))
+
+
+def _wd_session(calls):
+    """Wikidata + Wikipedia as they answer for The Verve (shapes checked against the real APIs)."""
+    class S:
+        headers = {}
+        def get(self, url, params=None, timeout=None):
+            calls.append((url, (params or {}).get("action")))
+            p = params or {}
+            if "wikidata.org/w/api.php" in url:
+                if p["action"] == "wbsearchentities":
+                    return _R({"search": [
+                        {"id": "Q1146260", "label": "Verve EP", "description": "álbum de The Verve"},
+                        {"id": "Q1124849", "label": "Verve Records", "description": "sello discográfico estadounidense"},
+                        {"id": "Q488916", "label": "The Verve", "description": "banda británica de rock"}]})
+                if p["action"] == "wbgetentities" and p.get("props") == "claims|sitelinks|labels":
+                    t = lambda y: {"mainsnak": {"datavalue": {"value": {"time": f"+{y}-00-00T00:00:00Z"}}}}
+                    item = lambda q, **qual: {"mainsnak": {"datavalue": {"value": {"id": q}}},
+                                              "qualifiers": {k: [{"datavalue": {"value": {"time": f"+{v}-00-00T00:00:00Z"}}}] for k, v in qual.items()}}
+                    return _R({"entities": {"Q488916": {"labels": {"es": {"value": "The Verve"}},
+                        "sitelinks": {"eswiki": {"title": "The Verve"}, "enwiki": {"title": "The Verve"}},
+                        "claims": {"P31": [item("Q215380")], "P571": [t(1990)], "P495": [item("Q145")],
+                                   "P527": [item("Q368354"), item("Q1480135"), item("Q924058", P580="1996", P582="1999")]}}}})
+                if p["action"] == "wbgetentities":
+                    names = {"Q368354": "Richard Ashcroft", "Q1480135": "Nick McCabe", "Q924058": "B. J. Cole", "Q145": "Reino Unido"}
+                    return _R({"entities": {q: {"labels": {"es": {"value": names[q]}}} for q in p["ids"].split("|")}})
+                if p["action"] == "wbgetclaims":
+                    return _R({"claims": {"P297": [{"mainsnak": {"datavalue": {"value": "gb"}}}]}})
+            if "es.wikipedia.org/api/rest_v1/page/summary/The_Verve" in url:
+                return _R({"type": "standard", "title": "The Verve", "extract": "The Verve fue una banda británica de rock. " * 30,
+                           "content_urls": {"desktop": {"page": "https://es.wikipedia.org/wiki/The_Verve"}}})
+            return _R({}, 404)
+    return S()
+
+
+def test_artist_card_from_wikidata_and_wikipedia(tmp_path):
+    from vibedeck.artist_info import ArtistInfo
+    calls = []
+
+    class G:
+        http = _wd_session(calls)
+        def _mb(self, *a): raise AssertionError("Wikidata had the members: no MusicBrainz")
+
+    a = ArtistInfo(G(), tmp_path / "a.json").get("The Verve, Richard Ashcroft")
+    assert a["found"] and a["qid"] == "Q488916" and a["kind"] == "group"            # not the EP, not the label
+    assert a["begin"] == "1990" and a["country"] == "GB" and a["area"] == "Reino Unido"
+    assert [m["name"] for m in a["members"]] == ["Nick McCabe", "Richard Ashcroft", "B. J. Cole"]
+    assert a["members"][2]["ended"] and a["members"][2]["begin"] == "1996"
+    assert a["bio_lang"] == "es" and a["wiki_url"].endswith("/The_Verve") and len(a["bio"]) <= 700
+    n = len(calls)
+    assert ArtistInfo(G(), tmp_path / "a.json").get("The Verve")["found"] and len(calls) == n   # cached
+
+
+def test_artist_card_never_shows_musicbrainz_errors(tmp_path):
+    from vibedeck.artist_info import ArtistInfo
+
+    class Down:
+        headers = {}
+        def get(self, *a, **k): raise __import__("requests").ConnectionError("no network")
+
+    class G:
+        http = Down()
+        _mb_off_until = 9e12          # MusicBrainz resting after a 503
+        def _mb(self, *a): raise AssertionError("must not wait for a resting MusicBrainz")
+
+    ai = ArtistInfo(G(), tmp_path / "a.json")
+    a = ai.get("Nadie")
+    assert a == {"found": False, "name": "Nadie"} and "nadie" not in ai._cache       # no error text, retried next tap

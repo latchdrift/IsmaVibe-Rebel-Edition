@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.6.0
+
+- **DJ mode (🎧).** A pixel-art DJ fills the whole screen and plays the music for you, like Google's "I'm feeling lucky": put on one song, trust the DJ, and he keeps going in that vibe (it turns on Auto-DJ **always** + **Keep**, and puts back what you had when you leave).
+  - He's drawn in the colors of the theme you picked in Temas, with VibeDeck written on his booth.
+  - He moves only to the beat of the song: a set of moves (grooving on both decks, scratching, listening on his headphones, pointing up, hands up) that change every 8 beats, calm moves on slow songs and party moves on fast ones. When the music stops or pauses, he stands still.
+  - A banner across the top rolls the song and the band from right to left, in bits like the DJ (any letter works: ñ, accents…). It stops with the music too.
+  - Bottom right: BPM and key, the time (like *9:15 pm*) and your city (like *Bogotá, Colombia*), taken from the device's time zone. All the text in DJ mode is in bits too, like the DJ.
+  - Bottom left: VibeDeck's logo in bits, the record icon in the theme's colors and the name.
+  - It closes with ✕ (top right, under the banner), Esc or Back on the TV.
+  - The 🎧 button gives a short flash of light every 1.5 minutes, so people notice it and try it.
+  - Performance: lighter than the deck itself. A tiny canvas (about 150×90 real pixels, scaled up without blur) redrawn only on each half beat, about 4 times a second at 120 BPM, with no network, no GPU effects and the deck hidden underneath so it isn't painted.
+- **Spanish or English, on every screen.** Each screen follows its own device's language: Spanish on Spanish devices, English on everything else. You can also pick it in **Temas → Idioma** (Automatic / Español / English), and each screen remembers it. The deck, the quick guide, the menus, the messages, the settings page and the artist card all switch, and so do the country names and the Wikipedia review. Song titles, artists, lyrics and zone names are never translated.
+- Performance: one small file (about 34 KB) loaded once. The text swap runs as the page changes, with no network and no GPU.
+- The TV app's own screens (looking for the PC, picking it) follow the device's language too.
+- **Artist info (ⓘ).** A small *i* button next to the name of who's playing opens a card over the deck:
+  - Name, country (flag) and years active.
+  - Members: current ones first, then past ones, with instruments and years when known.
+  - A short review from Wikipedia: the Spanish article, or the English one if there is none.
+  - It closes with ✕, by tapping outside or with Back on the TV.
+  - VibeDeck's logo (each edition its own) sits in the card's bottom-right corner, next to a small spinning record (still in lite mode).
+- Where it comes from:
+  - Who it is, members, years and country: **Wikidata** (CC0). Its search only accepts an entry whose description says it makes music (a band, a singer…), so "Oasis" is the band, not the desert, and "Queen" is not a queen. Tested against the real API with 16 artists, all right.
+  - The review: the artist's own **Wikipedia** article. The card credits Wikipedia, links to the article and states the CC BY-SA 4.0 license, as that license requires. No band photos (they are usually copyrighted).
+  - MusicBrainz is only a quiet extra for bands whose members Wikidata doesn't list. If it's busy, it's skipped: the card never shows an error because of it.
+- Performance: nothing runs until someone taps *i*. Then about 4–5 small requests to Wikidata and Wikipedia (fast, no 1-per-second limit), cached per artist: the second time it's instant. On the TV it's just a text card, no GPU.
+
 ## 0.5.1
 
 - **Temas: one button for Styles and Colors.** The two header buttons are now a single **Temas** button. It opens one menu with two sections, *Estilos* and *Colores*: side by side on wide screens and one under the other on phones. The menu stays open so you can pick both in one go; tap outside or press Back to close it. It also frees one spot in the header.

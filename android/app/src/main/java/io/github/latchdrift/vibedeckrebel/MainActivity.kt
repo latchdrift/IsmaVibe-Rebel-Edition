@@ -94,7 +94,7 @@ class MainActivity : AppCompatActivity() {
         if (saved == null) { scan(); return }
         if (searching) return
         searching = true
-        status("Conectando con tu PC…", saved.removePrefix("http://").trimEnd('/'))
+        status(tr("Conectando con tu PC…", "Connecting to your PC…"), saved.removePrefix("http://").trimEnd('/'))
         background {
             var ok = false
             val until = System.currentTimeMillis() + 8_000
@@ -111,7 +111,7 @@ class MainActivity : AppCompatActivity() {
     private fun scan() {
         if (searching) return
         searching = true
-        status("Buscando VibeDeck en tu red…", "")
+        status(tr("Buscando VibeDeck en tu red…", "Looking for VibeDeck on your network…"), "")
         background {
             val list = discover()
             searching = false
@@ -119,7 +119,7 @@ class MainActivity : AppCompatActivity() {
                 found = list
                 when {
                     list.size == 1 -> { server = list[0].first; openDeck(list[0].first) }
-                    else -> showPicker(if (list.isEmpty()) "No encontré un PC con VibeDeck en esta red." else "")
+                    else -> showPicker(if (list.isEmpty()) tr("No encontré un PC con VibeDeck en esta red.", "I couldn't find a PC running VibeDeck on this network.") else "")
                 }
             }
         }
@@ -204,6 +204,9 @@ class MainActivity : AppCompatActivity() {
         web.loadUrl(base + "?hint=" + fxHint + (if (isTv) "&tv=1" else ""))
     }
 
+    // the TV's own screens follow the device's language, like the deck: Spanish or English
+    private fun tr(es: String, en: String) = if (java.util.Locale.getDefault().language == "es") es else en
+
     private fun status(title: String, detail: String) {
         onDeck = false
         page("""<div class="box"><div class="logo">Vibe<b>Deck</b><small>REBEL EDITION FOR YM</small></div>
@@ -218,13 +221,13 @@ class MainActivity : AppCompatActivity() {
         page("""
           <div class="box">
             <div class="logo">Vibe<b>Deck</b><small>REBEL EDITION FOR YM</small></div>
-            <p class="big">¿Dónde corre VibeDeck?</p>
-            <p>${esc(note)} Abre VibeDeck en el PC que tiene Pear Desktop (scripts\start-windows.bat) y vuelve a buscar,
-               o escribe la dirección que muestra su ventana ("From the tablet").</p>
+            <p class="big">${tr("¿Dónde corre VibeDeck?", "Where is VibeDeck running?")}</p>
+            <p>${esc(note)} ${tr("Abre VibeDeck en el PC que tiene Pear Desktop (scripts\\start-windows.bat) y vuelve a buscar, o escribe la dirección que muestra su ventana (\"From the tablet\").",
+                                 "Open VibeDeck on the PC that has Pear Desktop (scripts\\start-windows.bat) and search again, or type the address its window shows (\"From the tablet\").")}</p>
             <div id="list"></div>
             <div class="row"><input id="host" placeholder="192.168.1.90:5000" value="${esc(last)}" inputmode="url">
-              <button id="go" onclick="VD.connect(document.getElementById('host').value, '')">Conectar</button></div>
-            <button id="again" onclick="VD.scan()">Buscar otra vez</button>
+              <button id="go" onclick="VD.connect(document.getElementById('host').value, '')">${tr("Conectar", "Connect")}</button></div>
+            <button id="again" onclick="VD.scan()">${tr("Buscar otra vez", "Search again")}</button>
             <p id="err" class="err"></p>
           </div>
           <script>
@@ -275,11 +278,11 @@ class MainActivity : AppCompatActivity() {
         }.let { }
         @JavascriptInterface fun connect(host: String, port: String) {
             val base = normalize(host, port)
-            if (base == null) { jsError("Escribe la dirección como 192.168.1.90:5000"); return }
-            handler.post { status("Conectando con tu PC…", base.removePrefix("http://").trimEnd('/')) }
+            if (base == null) { jsError(tr("Escribe la dirección como 192.168.1.90:5000", "Type the address like 192.168.1.90:5000")); return }
+            handler.post { status(tr("Conectando con tu PC…", "Connecting to your PC…"), base.removePrefix("http://").trimEnd('/')) }
             background {
                 if (answers(base)) handler.post { server = base; openDeck(base) }
-                else handler.post { showPicker("No respondió $base.") }
+                else handler.post { showPicker(tr("No respondió $base.", "$base didn't answer.")) }
             }
         }
     }
