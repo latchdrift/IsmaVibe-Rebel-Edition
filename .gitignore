@@ -21,3 +21,6 @@ vibedeck-id.json
 
 # country explorer cache
 vibedeck-explore.json
+
+# your favorite songs
+vibedeck-favorites.json
