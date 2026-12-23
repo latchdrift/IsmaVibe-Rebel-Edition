@@ -159,3 +159,20 @@ class DemoTidal:
 
     def search_track(self, artist, title):
         return None
+
+    def search_tracks(self, query, limit=10):
+        import time
+        time.sleep(.3)
+        q = (query or "").lower()
+        return [dict(t) for t in TRACKS.values() if t["artist"].lower() == q][:limit]
+
+
+def demo_artists(cc):
+    """Demo mode: every country "has" the demo artists, found a bit slowly so the deck shows its progress."""
+    import time
+    time.sleep(1.5)
+    seen = []
+    for t in TRACKS.values():
+        if t["artist"] not in seen:
+            seen.append(t["artist"])
+    return seen

@@ -134,6 +134,13 @@ class YTMusicClient:
     def similar_ids(self, video_id: str, limit: int = 20) -> list[str]:
         return [t["id"] for t in self.similar(video_id, limit)]
 
+    def search_tracks(self, query: str, limit: int = 10) -> list[dict]:
+        """Several songs for a free query (an artist name, for the country explorer)."""
+        res = self.yt.search(query, filter="songs", limit=limit) or []
+        tracks = [t for t in (to_track(x) for x in res) if t][:limit]
+        self._remember(tracks)
+        return tracks
+
     def search_track(self, artist: str, title: str) -> dict | None:
         res = self.yt.search(f"{artist} {title}", filter="songs", limit=5) or []
         tracks = [t for t in (to_track(x) for x in res) if t]

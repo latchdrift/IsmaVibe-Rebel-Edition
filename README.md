@@ -31,6 +31,7 @@ Have Sonos speakers and TIDAL? Use the original: [VibeDeck for Sonos](https://gi
 - Suggests what comes next from the song's YouTube Music radio, and gives each one a **vibe** score from 0 to 100 that mixes **BPM** (half and double time count), **key** on the Camelot wheel DJs use, and YouTube Music's own ranking. BPM comes from Deezer and GetSongBPM, key from [GetSongBPM](https://getsongbpm.com) (free key). When no database knows a song, **manual matching** listens to its 30-second preview and estimates them.
 - The closer to the center record, the better the vibe. Energy filter: **All**, **Keep ⇔**, **Up ⇧**, **Down ⇩**. **Keep** also stays in the same kind of music or a close one (rock with metal, salsa with merengue; never rock to salsa or country), and Auto-DJ follows it too.
 - **Country.** Pick a country and only its artists show, searched across the song's whole radio (not just the records on screen). Auto-DJ gives them priority and, if there are none, keeps the music going with the rest. The playing artist's country shows as a flag next to BPM and key.
+- **Explore a country (🌎).** Pick any country and VibeDeck finds its music, puts first the songs closest to what's playing (BPM and key) and lets Auto-DJ take you on a trip there.
 - **DJ mode (⚡).** A pixel DJ fills the screen and plays the music for you: put on one song and he keeps the vibe going, moving to each song's beat, with the BPM, key, time and your city in the corner. Some bands hide a surprise.
 - **Artist info (ⓘ).** Tap the *i* next to who's playing: members (Wikidata) and a short review from Wikipedia, with the link to the article.
 - **Spanish or English.** Each screen follows its device's language, or pick one in *Temas → Idioma*.
@@ -133,6 +134,8 @@ Idea, design and decisions by latchdrift, with AI as a coding copilot.
 5. Abre la dirección "From the tablet" en el navegador de tu tablet, celular o TV.
 
 **Temas (Estilos y Colores):** un solo botón con tres acomodos de los discos (Original, Fila y Lista) y cinco paletas, incluida *Al ritmo de la música*, que da a cada canción el color de su tonalidad y hace latir el fondo con sus BPM. Los diseñó y programó [SERRAFON](https://github.com/SERRAFON).
+
+**Explorar un país (🌎):** elige cualquier país y VibeDeck busca su música, pone primero las canciones más parecidas a lo que suena (BPM y tonalidad) y el Auto-DJ te lleva de viaje por allá.
 
 **Modo DJ (⚡):** un DJ en pixeles llena la pantalla y pone la música por ti: pon una canción y él sigue con esa vibra, moviéndose al ritmo de cada canción, con BPM, tonalidad, la hora y tu ciudad en la esquina. Algunas bandas esconden una sorpresa.
 

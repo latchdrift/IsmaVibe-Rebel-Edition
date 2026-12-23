@@ -23,6 +23,7 @@ from .lyrics import DemoLyrics, Lyrics
 from .genres import DemoGenres, Genres
 from .autodj import AutoDJ
 from .heartbeat import Heartbeat
+from .explore import CountryExplorer
 from .vibe import annotate, camelot
 from .genres import family_label, genre_fit
 from . import tv_audio
@@ -131,6 +132,15 @@ class Engine:
         # the ⓘ card: members (MusicBrainz) and a short review (Wikipedia)
         self.artists = DemoArtistInfo() if self.demo else ArtistInfo(self.genres, base / "vibedeck-artists.json")
         self.heartbeat = None if self.demo else Heartbeat(base / "vibedeck-id.json", "rebel", __version__)
+        # "explore a country": its music, ranked against what's playing (see explore.py)
+        if self.demo:
+            from .demo import demo_artists
+        self.explorer = CountryExplorer(self.tidal, self._enrich,
+                                        None if self.demo else base / "vibedeck-explore.json",
+                                        on_progress=self._explored,
+                                        artist_source=demo_artists if self.demo else None)
+        if self.country_filter:
+            self.explorer.start(self.country_filter)
         self.n = int(cfg.get("suggestions", 8))
         self.auto_match = bool(cfg.get("auto_match", True))
         with self._lock:
@@ -369,7 +379,40 @@ class Engine:
             raise ValueError("country must be a 2-letter code or empty")
         self.country_filter = value
         remember(self, "country_filter", value)
+        if value and getattr(self, "explorer", None):
+            self.explorer.start(value)          # go and find that country's music
         return value
+
+    def _explored(self):
+        """A country's music is ready (or a step finished): decks reload their suggestions."""
+        with self._lock:
+            self._cache.clear()
+        self.match_rev += 1
+
+    def explore_items(self, res: dict) -> list[dict]:
+        """The chosen country's music, best fit first for the song that's playing
+        (close BPM, compatible key); what's already played or queued is left out."""
+        ex = getattr(self, "explorer", None)
+        if not ex or not self.country_filter:
+            return []
+        tracks = ex.tracks(self.country_filter)
+        if not tracks:
+            return []
+        cur = res.get("current") or {}
+        cur_sig = _sig(cur.get("title", ""), cur.get("artist", ""))
+        played = set(self.history)
+        try:
+            played |= set(self.bridge.queue_ids())
+        except Exception:  # noqa: BLE001
+            pass
+        tracks = [t for t in tracks if t.get("id") not in played
+                  and _sig(t.get("title", ""), t.get("artist", "")) != cur_sig]
+        ranked = annotate(cur, tracks) if cur.get("title") else tracks
+        for t in ranked:
+            t["country"] = self.country_filter
+            t["explored"] = True
+            t["gfit"] = None
+        return ranked
 
     def view(self, res: dict) -> dict:
         """What the deck gets: the country filter applied over the whole radio
@@ -383,9 +426,15 @@ class Engine:
         out["countries"] = sorted(([c, n] for c, n in counts.items()), key=lambda x: (-x[1], x[0]))
         out["country"] = self.country_filter
         if self.country_filter and res.get("source") not in ("none", "error"):
-            out["items"] = [i for i in pool if i.get("country") == self.country_filter][: self.n]
-            if not out["items"]:
-                out["message"] = "Nada de ese país en la radio de esta canción (todavía)."
+            explored = self.explore_items(res)
+            if explored:
+                out["items"] = explored[: self.n]
+            else:
+                out["items"] = [i for i in pool if i.get("country") == self.country_filter][: self.n]
+                busy = (self.explorer.status(self.country_filter).get("phase") in ("artists", "songs", "bpm")
+                        if getattr(self, "explorer", None) else False)
+                if not out["items"]:
+                    out["message"] = "" if busy else "Nada de ese país en la radio de esta canción (todavía)."
         return out
 
     def set_filter(self, value: str) -> str:
@@ -500,6 +549,7 @@ def make_handler(engine: Engine):
                               next=[dict(n, art=proxy_art(n.get("art", ""))) for n in st.get("next", [])],
                               autodj=engine.autodj.status() if engine.autodj else None,
                               match=engine.match_status(), filter=engine.filter, country=engine.country_filter,
+                              explore=engine.explorer.status(engine.country_filter) if getattr(engine, "explorer", None) else {},
                               tv_audio=({"listeners": engine.tv_audio.listeners(), "error": engine.tv_audio.error}
                                         if getattr(engine, "tv_audio", None) else None))
                     return self._json(st)

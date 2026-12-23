@@ -116,6 +116,21 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 /* bottom */
 .qbar{flex:none;display:flex;align-items:center;gap:10px;margin-top:6px;min-height:46px;overflow:hidden}
 #ctry{flex:none;max-width:190px;height:38px;border-radius:12px;padding:0 8px;font-size:14px}
+/* explore a country: a glowing, blinking notice while VibeDeck gathers that country's music */
+#explore{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;
+  max-width:min(92%,620px);padding:10px 18px 12px 14px;border-radius:18px;background:rgba(12,12,18,.86);
+  border:2px solid rgb(var(--a1) / .85);box-shadow:0 0 22px rgb(var(--a1) / .45),inset 0 0 18px rgb(var(--a2) / .25);
+  animation:exblink 1.6s ease-in-out infinite}
+#explore[hidden]{display:none}
+#explore .eglobe{font-size:30px;line-height:1;animation:exspin 3s linear infinite;display:inline-block}
+#explore .etx{display:flex;flex-direction:column;min-width:0;flex:1}
+#explore b{font-size:17px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#explore small{font-size:13px;opacity:.75;margin-top:2px}
+#explore .ebar{position:absolute;left:16px;right:16px;bottom:5px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#explore .ebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgb(var(--a1)),rgb(var(--a2)));transition:width .6s}
+@keyframes exblink{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes exspin{to{transform:rotate(360deg)}}
+html.lite #explore,html.lite #explore .eglobe{animation-duration:2.4s,6s}
 .chip.cc{background:rgba(255,255,255,.08)}
 .qbar h3{margin:0;font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
 #adjlast{font-size:12px;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500}
@@ -468,6 +483,7 @@ html.djon #djbtn,html.djon #djbtn::after{animation:none}
       </svg>
     </div>
     <div id="msg">Esperando la canción actual…</div>
+    <div id="explore" role="status" aria-live="polite" hidden><span class="eglobe">🌍</span><span class="etx"><b id="exT"></b><small id="exS"></small></span><span class="ebar"><i id="exB"></i></span></div>
     <div id="lyrinfo"><div class="ladj" id="lyradj"></div><div class="chips" id="lyrchips"></div><div class="genre" id="lyrgenre"></div></div>
     <div id="lyrbox">
       <div id="lyrhead">Letra</div>
@@ -483,7 +499,7 @@ html.djon #djbtn,html.djon #djbtn::after{animation:none}
       <button data-f="up">Subir ⇧</button>
       <button data-f="down">Bajar ⇩</button>
     </div>
-    <select id="ctry" class="vibe" title="Solo artistas de un país (busca en toda la radio de la canción, no solo en los discos de la pantalla)" aria-label="País"><option value="">🌎 Todos</option></select>
+    <select id="ctry" class="vibe" title="Elige un país: VibeDeck busca su música y pone primero la que más se parece a lo que suena" aria-label="País"><option value="">🌎 Todos</option></select>
     <div id="qbtn" role="button" tabindex="0" title="Ver la cola completa"><h3>En cola</h3><span id="qcount" hidden></span></div><span id="adjlast"></span>
     <div class="qrow" id="queue"></div>
   </div>
@@ -864,11 +880,17 @@ let matchRev = null;
 const regionName = (() => { try { const d = new Intl.DisplayNames([window.VDLANG || "es"], {type: "region"}); return c => { try { return d.of(c) || c; } catch(e){ return c; } }; } catch(e){ return c => c; } })();
 const flag = c => /^[A-Z]{2}$/.test(c || "") ? String.fromCodePoint(...[...c].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : "";
 let country = "", countryAt = 0;
+const ALLCC = "AD AE AF AG AI AL AM AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GF GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MQ MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VC VE VI VN VU WS YE ZA ZM ZW".split(" ");
+let ALLSORTED = null;
 function fillCountries(){
   const sel = $("#ctry"), list = (sugg.countries || []).slice();
-  if (country && !list.some(x => x[0] === country)) list.unshift([country, 0]);   // keep the chosen one listed
-  const html = `<option value="">🌎 Todos</option>` + list.map(([c, n]) =>
-    `<option value="${esc(c)}">${flag(c)} ${esc(regionName(c))}${n ? ` (${n})` : ""}</option>`).join("");
+  const EN = window.VDLANG === "en";
+  if (!ALLSORTED) ALLSORTED = ALLCC.map(c => [c, regionName(c)]).sort((a, b) => a[1].localeCompare(b[1]));
+  const here = new Set(list.map(x => x[0]));
+  const opt = (c, n) => `<option value="${esc(c)}">${flag(c)} ${esc(regionName(c))}${n ? ` (${n})` : ""}</option>`;
+  const html = `<option value="">🌎 ${EN ? "All" : "Todos"}</option>`
+    + (list.length ? `<optgroup label="${EN ? "In this song's radio" : "En la radio de esta canción"}">` + list.map(([c, n]) => opt(c, n)).join("") + `</optgroup>` : "")
+    + `<optgroup label="${EN ? "Explore a country" : "Explorar un país"}">` + ALLSORTED.filter(([c]) => !here.has(c)).map(([c]) => opt(c, 0)).join("") + `</optgroup>`;
   if (sel._h !== html){ sel.innerHTML = html; sel._h = html; }
   sel.value = country;
 }
@@ -877,7 +899,8 @@ function setCountry(c, tell){
   if (tell){
     countryAt = Date.now();
     api("/api/country", {country}).then(softReload).catch(() => {});   // Auto-DJ follows it too
-    toast(country ? `${flag(country)} Solo artistas de ${regionName(country)}` : "🌎 Artistas de todos los países");
+    if (!country) toast("🌎 Artistas de todos los países");
+    exShown = "";                                     // the explore notice takes it from here
   }
 }
 $("#ctry").onchange = e => setCountry(e.target.value, true);
@@ -908,6 +931,37 @@ function renderCur(){
     try { const r = await api("/api/match", {on: !m.on}); if (S) S.match = r; renderCur(); } catch(e){ toast(e.message); }
   };
 }
+// ---- explore a country: the notice while VibeDeck gathers its music, then a toast when it's ready
+let exShown = "", exPhase = "";
+function renderExplore(){
+  const ex = (S && S.explore) || {}, box = $("#explore"), EN = window.VDLANG === "en";
+  const busy = ex.cc && ex.cc === country && ["artists", "songs", "bpm"].includes(ex.phase);
+  box.hidden = !busy;
+  $("#msg").style.visibility = busy ? "hidden" : "";     // no "no suggestions yet" under the notice
+  if (busy){
+    const name = `${flag(ex.cc)} ${regionName(ex.cc)}`;
+    let t, sub, pct;
+    if (ex.phase === "artists"){ t = EN ? `Right now gathering music from ${name}…` : `En este momento recopilando música de ${name}…`;
+      sub = EN ? "Finding its best-known bands and singers" : "Buscando sus bandas y cantantes más conocidos"; pct = 8; }
+    else if (ex.phase === "songs"){ t = EN ? `Searching songs from ${name}…` : `Buscando canciones de ${name}…`;
+      sub = EN ? `${ex.done || 0} of ${ex.artists || 0} artists · ${ex.songs || 0} songs so far` : `${ex.done || 0} de ${ex.artists || 0} artistas · ${ex.songs || 0} canciones hasta ahora`;
+      pct = 10 + 60 * (ex.done || 0) / Math.max(1, ex.artists || 1); }
+    else { t = EN ? `Measuring BPM and key of ${name}'s songs…` : `Midiendo BPM y tonalidad de las canciones de ${name}…`;
+      sub = EN ? `${ex.done || 0} of ${ex.total || 0} · then the closest to this song go first` : `${ex.done || 0} de ${ex.total || 0} · luego van primero las más parecidas a esta canción`;
+      pct = 70 + 30 * (ex.done || 0) / Math.max(1, ex.total || 1); }
+    $("#exT").textContent = t; $("#exS").textContent = sub; $("#exB").style.width = Math.round(pct) + "%";
+  }
+  const key = ex.cc + ":" + ex.phase;
+  if (ex.cc && ex.cc === country && key !== exShown && exPhase && ["done", "empty", "error"].includes(ex.phase)){
+    const name = `${flag(ex.cc)} ${regionName(ex.cc)}`;
+    toast(ex.phase === "done" ? (EN ? `${name}: ${ex.songs} songs ready, the closest to this one first` : `${name}: ${ex.songs} canciones listas, primero las más parecidas a esta`)
+      : ex.phase === "empty" ? (EN ? `I couldn't find music from ${name} on this service` : `No encontré música de ${name} en este servicio`)
+      : (EN ? `Couldn't reach the music database, trying again in a minute` : `No pude consultar la base de datos musical; lo intento de nuevo en un minuto`), 4200);
+    softReload();
+  }
+  exShown = key; exPhase = busy ? ex.phase : "";
+}
+
 async function softReload(){
   try { const r = await api("/api/suggest"); if (r && r.source !== "error"){ r._key = lastKey; sugg = r; renderSugg(); } } catch(e){}
 }
@@ -974,7 +1028,7 @@ async function poll(){
     S = await api("/api/state");
     posBase = S.position; posAt = performance.now();
     $("#dot").className = "dot on"; setOnline(true);
-    renderState(); renderAdj(S.autodj);
+    renderState(); renderAdj(S.autodj); renderExplore();
     if (S.match){
       if (matchRev !== null && S.match.rev !== matchRev) softReload(); else renderCur();
       matchRev = S.match.rev;

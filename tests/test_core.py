@@ -1164,3 +1164,62 @@ def test_heartbeat_off_in_demo():
     eng, srv = server.build(server.load_config(__import__("pathlib").Path("/nonexistent.json")) | {"port": 0, "host": "127.0.0.1"}, demo=True)
     assert eng.heartbeat is None
     srv.server_close()
+
+
+def test_explore_country_finds_ranks_and_caches(tmp_path):
+    import time
+    from vibedeck.explore import CountryExplorer, same_artist
+    assert same_artist("Mohammed Abdu", "Mohammed Abdu, Rabeh Saqer")
+    assert same_artist("Rabeh Saqer", "Mohammed Abdu & Rabeh Saqer")
+    assert not same_artist("Abdu", "Abdul Majeed Abdullah")
+    assert same_artist("محمد عبده", "محمد عبده")                     # names in other scripts
+
+    class Cat:
+        def search_tracks(self, q, limit=10):
+            return [{"id": f"{q}-{i}", "title": f"Song {i}", "artist": q if i != 1 else "Someone Else"}
+                    for i in range(5)]
+    enriched = []
+    def enrich(ts):
+        for t in ts:
+            t["bpm"] = 120 + len(enriched)
+            enriched.append(t["id"])
+    done = []
+    ex = CountryExplorer(Cat(), enrich, tmp_path / "explore.json", on_progress=lambda: done.append(1),
+                         artist_source=lambda cc: ["Mohammed Abdu", "Rabeh Saqer"])
+    assert ex.status("SA")["phase"] == "idle"
+    ex.start("SA")
+    for _ in range(100):
+        if ex.status("SA")["phase"] == "done":
+            break
+        time.sleep(.02)
+    st = ex.status("SA")
+    assert st == {"cc": "SA", "phase": "done", "songs": 6, "artists": 2}       # 3 per artist, never "Someone Else"
+    tracks = ex.tracks("SA")
+    assert all(t["country"] == "SA" and t["bpm"] for t in tracks)
+    assert not any(t["artist"] == "Someone Else" for t in tracks)
+    assert done                                                                # the decks were told
+    again = CountryExplorer(Cat(), enrich, tmp_path / "explore.json", artist_source=lambda cc: 1 / 0)
+    assert again.status("SA")["phase"] == "done" and len(again.tracks("SA")) == 6   # from the file, no new search
+
+
+def test_explore_items_ranked_for_the_playing_song_and_autodj_uses_them():
+    import time
+    from vibedeck import server
+    eng, srv = server.build(server.load_config(__import__("pathlib").Path("/nonexistent.json")) | {"port": 0, "host": "127.0.0.1"}, demo=True)
+    try:
+        eng.set_country("SA")
+        for _ in range(200):
+            if eng.explorer.status("SA")["phase"] == "done":
+                break
+            time.sleep(.05)
+        st = eng.bridge.state()
+        res = eng.suggestions(st, refresh=True)
+        view = eng.view(res)
+        assert view["items"] and all(i["country"] == "SA" and i.get("explored") for i in view["items"])
+        assert all(i["title"] != st["title"] for i in view["items"])           # never the song that's playing
+        scores = [i["match"] for i in view["items"]]
+        assert scores == sorted(scores, reverse=True)                          # closest fit first
+        assert eng.explorer.status("SA")["songs"] > 0
+    finally:
+        eng.set_country("")
+        srv.server_close()

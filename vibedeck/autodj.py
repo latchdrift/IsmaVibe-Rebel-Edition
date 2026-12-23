@@ -149,7 +149,12 @@ class AutoDJ:
         if cc:
             # a country is picked: its artists first. If none of them fits (or
             # the radio has none), the party goes on with the rest.
-            pick = self._choose(st, res, [i for i in items if i.get("country") == cc])
+            mine = [i for i in items if i.get("country") == cc]
+            explore = getattr(self.engine, "explore_items", None)
+            if explore:   # the country's own music, found by "explore a country"
+                have = {i.get("id") for i in mine}
+                mine += [i for i in explore(res) if i.get("id") and i["id"] not in in_queue and i["id"] not in have]
+            pick = self._choose(st, res, mine)
             if pick:
                 return pick
             self.last_error = ""

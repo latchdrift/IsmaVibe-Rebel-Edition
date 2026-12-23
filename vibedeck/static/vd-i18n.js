@@ -87,7 +87,7 @@
     "Quién es este artista: integrantes y una breve reseña": "Who this artist is: members and a short review",
     "Información del artista": "Artist info", "Info del artista": "Artist info",
     "Todo": "All", "Mantener ⇔": "Keep ⇔", "Subir ⇧": "Raise ⇧", "Bajar ⇩": "Lower ⇩", "Mantener": "Keep",
-    "Solo artistas de un país (busca en toda la radio de la canción, no solo en los discos de la pantalla)": "Only artists from one country (searches the song's whole radio, not just the records on screen)",
+    "Elige un país: VibeDeck busca su música y pone primero la que más se parece a lo que suena": "Pick a country: VibeDeck finds its music and puts first what's closest to what's playing",
     "País": "Country", "🌎 Todos": "🌎 All", "EN COLA": "UP NEXT", "En cola": "Up next", "Ver la cola completa": "See the whole queue", "Cola": "Queue",
     "Toca para ver el detalle": "Tap to see the details", "Esperando la canción actual…": "Waiting for the current song…",
     "Anterior": "Previous", "Siguiente": "Next", "Play/Pausa": "Play/Pause", "Volumen": "Volume", "Bajar volumen": "Volume down", "Subir volumen": "Volume up",

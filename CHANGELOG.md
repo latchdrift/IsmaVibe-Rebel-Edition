@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.3
+
+- **Explore a country (🌎).** The country button now lists every country in the world, not only the ones in the song's radio. Pick one and VibeDeck goes and finds its music:
+  1. its best-known bands and singers, from [Wikidata](https://www.wikidata.org) (ordered by how many Wikipedias write about them);
+  2. their songs on YouTube Music;
+  3. the BPM and key of each song.
+- While it works, a glowing, blinking notice over the turntable says what it's doing right now ("gathering music from…", "searching songs… 8 of 24 artists", "measuring BPM and key…") with a progress bar.
+- Then the records around the turntable fill with that country's music, the closest to the playing song first (BPM and key), re-ranked for every new song. Auto-DJ picks from it too, so it becomes a musical trip. "All" brings everything back.
+- Each country is kept for two weeks in `vibedeck-explore.json`, so the second time it's instant.
+- Performance: the search runs on the PC, in the background, only when a country is picked (about 25 searches plus the BPM lookups). Screens only show the notice, a light animation.
+
 ## 0.6.2
 
 - **DJ mode has a new button:** a record with a lightning bolt in the middle (people thought the headphones meant "put your headphones on").
