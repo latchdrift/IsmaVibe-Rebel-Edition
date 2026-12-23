@@ -173,6 +173,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
     {band: /\bmetallica\b/i, moves: ["horns", "pointyou", "okay"], scene: "graveyard"},
   ];
   let egg = null, eggSong = "", eggInspired = "";
+  let trip = "", tripSaid = "", scarf = null;           // the country the DJ is in (explore pick, or the artist's)
   const eggFor = artist => EGGS.find(e => e.band.test(artist || "")) || null;
 
   const IDLE = {l:Ld, r:Rm, n:0};
@@ -268,6 +269,9 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
 
     let front = null;                       // a scene can hand back something to draw in front of the DJ
     if (egg && SCENES[egg.scene]) front = SCENES[egg.scene](cx, floorY, top, live, beat, onBeat);
+    else if (trip && window.VDWorld && VDWorld.has(trip))      // the DJ travels to the song's country
+      VDWorld.draw(trip, {P, line, hash, W, H, ctx: cx2}, {floorY, beat, live, onBeat,
+        under: Math.ceil((Math.max(innerHeight * .03, 14) + SC * 18) / SC) + 2});
     else room(cx, floorY, top, live, beat, onBeat);
     dj(f, cx, floorY, top, live, beat, onBeat);
     if (typeof front === "function") front();
@@ -318,6 +322,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
     P(cx - 8, top - 14, 17, 1, col.a3d);
     P(cx - 1, top - 10, 3, 3, col.a3);                      // a tiny badge on the shirt
     P(cx - 2, top - 16, 5, 2, neck);                        // neck
+    scarf = !egg && trip && window.VDWorld ? VDWorld.colors(trip) : null;
     P(cx - 5, hy, 11, 11, skin);                            // head
     P(cx - 5, hy, 11, 3, hair); P(cx - 5, hy + 3, 1, 2, hair); P(cx + 5, hy + 3, 1, 2, hair);   // hair
     P(cx - 4, hy + 4, 4, 2, "#0b0b0f"); P(cx + 1, hy + 4, 4, 2, "#0b0b0f"); P(cx, hy + 4, 1, 1, "#0b0b0f");     // shades
@@ -325,6 +330,14 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
     P(cx - 1, hy + 8, 3, 1, mouth);                         // mouth
     P(cx - 4, hy - 1, 9, 1, col.a1); P(cx - 5, hy, 1, 2, col.a1); P(cx + 5, hy, 1, 2, col.a1);   // headphones band
     P(cx - 7, hy + 3, 2, 5, col.a1d); P(cx + 6, hy + 3, 2, 5, col.a1d);                           // ear cups
+    if (scarf && scarf.length){                             // a fan's scarf in the country's colors
+      for (let r = 0; r < 3; r++) P(cx - 6, top - 16 + r, 13, 1, scarf[r % scarf.length]);
+      for (let r = 0; r < 11; r++){                          // the end hanging down the chest, swinging a bit
+        const x = cx + 2 + (r >> 2) + (live && onBeat && r > 6 ? 1 : 0);
+        P(x, top - 13 + r, 3, 1, scarf[(r >> 1) % scarf.length]);
+      }
+      P(cx + 4, top - 2, 1, 1, scarf[0]); P(cx + 6, top - 2, 1, 1, scarf[0]);               // fringe
+    }
 
     // the booth with two turntables and the mixer
     P(cx - 34, top, 69, floorY - top, booth);
@@ -523,6 +536,18 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
     root.classList.toggle("still", !s.playing);
     if (s.bpm) lastBpm = s.bpm;
     const e = eggFor(s.artist);
+    // where's the DJ? the country picked in "explore", else the playing artist's country
+    const picked = typeof country !== "undefined" ? country : "";
+    const here = picked || ((sg().current || {}).country) || "";
+    if (here !== trip){
+      trip = here; draw(s.playing);
+      if (trip && trip !== tripSaid && window.VDWorld && VDWorld.has(trip)){
+        tripSaid = trip;
+        let name = trip;
+        try { name = new Intl.DisplayNames([window.VDLANG || "es"], {type: "region"}).of(trip) || trip; } catch(err){}
+        sayLater(window.VDLANG === "en" ? `The DJ is now in ${name}` : `El DJ ahora está en ${name}`);
+      }
+    }
     // easter egg: each new song of the band gets its own announcement, in bits
     if (e && s.title && s.title !== eggSong){
       eggSong = s.title;

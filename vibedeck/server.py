@@ -24,6 +24,7 @@ from .genres import DemoGenres, Genres
 from .autodj import AutoDJ
 from .heartbeat import Heartbeat
 from .explore import CountryExplorer
+from .favorites import Favorites
 from .vibe import annotate, camelot
 from .genres import family_label, genre_fit
 from . import tv_audio
@@ -132,6 +133,8 @@ class Engine:
         # the ⓘ card: members (MusicBrainz) and a short review (Wikipedia)
         self.artists = DemoArtistInfo() if self.demo else ArtistInfo(self.genres, base / "vibedeck-artists.json")
         self.heartbeat = None if self.demo else Heartbeat(base / "vibedeck-id.json", "rebel", __version__)
+        # favorite songs, kept on the PC and shared by every screen
+        self.favorites = Favorites(None if self.demo else base / "vibedeck-favorites.json")
         # "explore a country": its music, ranked against what's playing (see explore.py)
         if self.demo:
             from .demo import demo_artists
@@ -550,6 +553,7 @@ def make_handler(engine: Engine):
                               autodj=engine.autodj.status() if engine.autodj else None,
                               match=engine.match_status(), filter=engine.filter, country=engine.country_filter,
                               explore=engine.explorer.status(engine.country_filter) if getattr(engine, "explorer", None) else {},
+                              fav_rev=engine.favorites.rev if getattr(engine, "favorites", None) else 0,
                               tv_audio=({"listeners": engine.tv_audio.listeners(), "error": engine.tv_audio.error}
                                         if getattr(engine, "tv_audio", None) else None))
                     return self._json(st)
@@ -600,6 +604,8 @@ def make_handler(engine: Engine):
                     return
                 if u.path == "/api/autodj":
                     return self._json(engine.autodj.status())
+                if u.path == "/api/favorites":
+                    return self._json({"items": engine.favorites.list(), "rev": engine.favorites.rev})
                 if u.path == "/api/beat":       # active-user count, once a day (see heartbeat.py)
                     hb = getattr(engine, "heartbeat", None)
                     return self._json(hb.due() if hb else {"due": False})
@@ -617,6 +623,15 @@ def make_handler(engine: Engine):
                 if u.path == "/api/control":
                     engine.bridge.control(b.get("action", ""), b.get("value"))
                     return self._json({"ok": True})
+                if u.path == "/api/favorites":
+                    act = b.get("action")
+                    if act == "add":
+                        engine.favorites.add(b.get("track") or {})
+                    elif act == "remove":
+                        engine.favorites.remove(b.get("id", ""))
+                    else:
+                        raise ValueError("action must be add or remove")
+                    return self._json({"ids": engine.favorites.ids(), "rev": engine.favorites.rev})
                 if u.path == "/api/enqueue":
                     res = engine.bridge.enqueue_tidal(
                         str(b.get("id", "")), b.get("mode", "next"),

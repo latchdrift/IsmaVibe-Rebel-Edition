@@ -45,6 +45,8 @@
     "<b>Modo letra</b>: el disco a la izquierda y la letra a la derecha, siguiendo la canción con la línea actual resaltada. Atrás o el mismo botón lo cierran.": "<b>Lyrics mode</b>: the record on the left and the lyrics on the right, following the song with the current line highlighted. Back or the same button closes it.",
     "<b>Escuchar aquí</b>: el sonido de Pear sale también por este equipo (la TV, una tablet…), solo el de Pear, nada más del PC. Llega medio segundo después; baja el volumen del PC para no oírlo doble. Se recuerda en cada pantalla.": "<b>Listen here</b>: Pear's sound also plays on this device (the TV, a tablet…), only Pear's, nothing else from the PC. It arrives half a second later; turn the PC down to avoid hearing it twice. Each screen remembers it.",
     "<b>Temas</b>: tres secciones en un solo botón. <b>Estilos</b>: Original (discos alrededor), Fila (disco grande y los demás en fila abajo) o Lista (los demás en columna a la derecha). <b>Colores</b>: Original, Océano, Fuego, Esmeralda o <b>Al ritmo de la música</b>, que da a cada canción el color de su tonalidad, late con su tempo y va cambiando mientras suena. <b>Idioma</b>: automático, español o inglés. Se recuerda en cada pantalla.": "<b>Themes</b>: one button with three sections. <b>Styles</b>: Original (records around), Row (a big record and the rest in a row below) or List (the rest in a column on the right). <b>Colors</b>: Original, Ocean, Fire, Emerald or <b>To the beat</b>, which gives each song the color of its key, pulses with its tempo and keeps changing while it plays. <b>Language</b>: automatic, Spanish or English. Each screen remembers its choice.",
+    "<b>Favoritas</b>: toca ♥ junto a la canción que suena (o en la ventana de un disco sugerido) para guardarla. El botón ♥ de arriba abre tu lista: ▶ la pone ya, ⏭ después de la actual, y ＋ Todas las manda a la cola. Se guardan en el PC, así que las ves desde cualquier pantalla.": "<b>Favorites</b>: tap ♥ next to the playing song (or in a suggested record's window) to save it. The ♥ button at the top opens your list: ▶ plays it now, ⏭ after the current one, and ＋ All sends them to the queue. They're kept on the PC, so every screen sees them.",
+    "Todavía no hay favoritas.<br>Toca ♥ junto a la canción que suena, o en la ventana de cualquier disco sugerido.": "No favorites yet.<br>Tap ♥ next to the playing song, or in any suggested record's window.",
     "<b>Modo DJ</b>: un DJ en pixeles llena la pantalla y pone la música por ti. Pon una canción y él sigue con esa vibra (Auto-DJ <b>siempre</b> + <b>Mantener</b>); se mueve al ritmo de cada canción y se queda quieto cuando la música para. Abajo a la derecha: BPM, tonalidad, la hora y tu ciudad. Al salir, todo vuelve como estaba.": "<b>DJ mode</b>: a pixel DJ fills the screen and plays the music for you. Put on one song and he follows its vibe (Auto-DJ <b>always</b> + <b>Keep</b>); he moves to each song's beat and stands still when the music stops. Bottom right: BPM, key, the time and your city. When you leave, everything goes back to how it was.",
     "<b>Modo noche</b>: todo en escala de grises, sin colores. Se recuerda en cada pantalla.": "<b>Night mode</b>: everything in greyscale, no colors. Each screen remembers it.",
     "<b>Configuración</b> (zona, llaves, efectos visuales) y <b>pantalla completa</b>.": "<b>Settings</b> (zone, keys, visual effects) and <b>full screen</b>.",
@@ -65,6 +67,12 @@
 
   // single texts: buttons, labels, titles, messages
   const TXT = {
+    "Mis favoritas: las canciones que guardaste con ♥": "My favorites: the songs you saved with ♥", "Favoritas": "Favorites",
+    "Guardar en favoritas": "Save to favorites", "Quitar de favoritas": "Remove from favorites",
+    "Poner todas al final de la cola": "Add them all to the end of the queue", "＋ Todas": "＋ All",
+    "♡ Guardar en favoritas": "♡ Save to favorites", "♥ En favoritas (tocar para quitar)": "♥ In favorites (tap to remove)",
+    "Sonar ya": "Play now", "Poner después de esta": "Play after this one", "Quitada de favoritas": "Removed from favorites",
+    "Esta canción no se puede guardar: no tiene un número para volver a ponerla": "This song can't be saved: it has no id to play it again",
     "Modo DJ": "DJ mode", "Modo DJ: el DJ pone la música por ti": "DJ mode: the DJ plays the music for you", "Salir del Modo DJ": "Leave DJ mode",
     "Pon una canción y el DJ sigue con esa vibra": "Play one song and the DJ takes it from there",
     "⚡ Pon una canción y el DJ sigue con esa vibra": "⚡ Play one song and the DJ takes it from there",
@@ -176,6 +184,8 @@
   ];
   // pieces inside longer texts (toasts, the queue line)
   const PART = [
+    ["♥ Guardada en favoritas: ", "♥ Saved to favorites: "], [" favoritas al final de la cola", " favorites to the end of the queue"],
+    ["No se pudo guardar: ", "Couldn't save it: "], ["No se pudo poner: ", "Couldn't play it: "],
     ["✓ Suena después de esta", "✓ Plays after this one"],
     [" · suena en ~", " · plays in ~"], [" por sonar", " to go"], ["· Auto-DJ eligió:", "· Auto-DJ picked:"],
     ["  ·  toca EN COLA para verla", "  ·  tap UP NEXT to see it"], ["· toca EN COLA para verla", "· tap UP NEXT to see it"],

@@ -1223,3 +1223,18 @@ def test_explore_items_ranked_for_the_playing_song_and_autodj_uses_them():
     finally:
         eng.set_country("")
         srv.server_close()
+
+
+def test_favorites_add_remove_keep_order_and_survive_restart(tmp_path):
+    import pytest
+    from vibedeck.favorites import Favorites
+    f = Favorites(tmp_path / "fav.json")
+    f.add({"id": "1", "title": "A", "artist": "X", "bpm": 120, "junk": "no"})
+    f.add({"id": "2", "title": "B", "artist": "Y"})
+    f.add({"id": "1", "title": "A", "artist": "X"})                 # again: moves to the top, no duplicate
+    assert f.ids() == ["1", "2"] and "junk" not in f.list()[0]
+    with pytest.raises(ValueError):
+        f.add({"title": "no id"})
+    rev = f.rev
+    assert f.remove("2") and not f.remove("2") and f.rev == rev + 1
+    assert Favorites(tmp_path / "fav.json").ids() == ["1"]          # kept on disk

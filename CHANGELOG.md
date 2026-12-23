@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.4
+
+- **Favorites (♥).** Tap ♥ next to the playing song, or in any suggested record's window, to save it. The ♥ button at the top opens your list: ▶ plays one now, ⏭ after the current song, ✕ removes it, and ＋ All sends them all to the queue. They're kept on the PC in `vibedeck-favorites.json`, so every screen sees the same list (and the PC updater never touches it). Performance: a tiny file, read only when the list is opened or changes.
+- **The DJ travels.** In DJ mode he goes to the country picked in "Explore a country" (or, with none picked, to the playing artist's country), and the stage changes with it:
+  - a fan's **scarf in that country's flag colors** around his neck, and **bunting** in the same colors across the stage, swinging to the beat (about 210 countries);
+  - a **landscape by region**, all of our own design and each with something that moves to the BPM: mountains with a gliding bird, a beach with waves, desert dunes under the stars (with cacti for Mexico), a savanna sunset, temple roofs with swaying lanterns, a skyline with windows lighting up, a jungle with blinking flowers, open plains, a fjord under the northern lights, and an old town;
+  - a bits message: *"The DJ is now in (country)"*.
+- Band easter eggs keep priority over the trip.
+- Performance: same as DJ mode. Everything is drawn in the same tiny canvas, about 4 times a second, with no network.
+
 ## 0.6.3
 
 - **Explore a country (🌎).** The country button now lists every country in the world, not only the ones in the song's radio. Pick one and VibeDeck goes and finds its music:
