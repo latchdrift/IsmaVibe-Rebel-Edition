@@ -124,16 +124,17 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 #explore[hidden]{display:none}
 /* YouTube Music on this device: permission / "open the app" notice */
 #andro{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;
-  max-width:min(620px,92vw);padding:10px 14px;border-radius:16px;background:rgba(12,12,18,.88);border:1px solid rgba(var(--a1),.55);
+  width:max-content;max-width:min(620px,92vw);box-sizing:border-box;flex-wrap:wrap;padding:10px 14px;border-radius:16px;background:rgba(12,12,18,.88);border:1px solid rgba(var(--a1),.55);
   box-shadow:0 6px 24px rgba(0,0,0,.45);color:#fff}
 #andro[hidden]{display:none}
 #next.tapped,#prev.tapped{transform:scale(.88);transition:transform .15s}
 #next.wait,#prev.wait{opacity:.45}
-#andro .atx{display:flex;flex-direction:column;min-width:0;flex:1}
+#andro .atx{display:flex;flex-direction:column;min-width:min(260px,60vw);flex:1}
 #andro b{font-size:16px}
 #andro small{font-size:13px;opacity:.75;margin-top:2px}
 #andro button{flex:none;border:0;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;
   background:linear-gradient(90deg,rgb(var(--a1)),rgb(var(--a2)));color:#fff}
+@media (max-width:560px){ #andro{width:92vw} #andro button{flex:1 1 100%} }
 #andro.small{top:auto;bottom:12px;padding:7px 12px}
 #andro.small b{font-size:14px}
 #explore .eglobe{font-size:30px;line-height:1;animation:exspin 3s linear infinite;display:inline-block}

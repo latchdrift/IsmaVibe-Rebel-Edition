@@ -101,7 +101,7 @@ class AndroidBridge:
         self.mb.openAccessSettings()
 
     def open_app(self):
-        self.mb.openTidal()
+        self.mb.openApp()
 
     # ----------------------------------------------------------- catalog ids
     def _key(self, artist: str, title: str) -> str:

@@ -9,6 +9,7 @@
   - Needs YouTube Music Premium: without it, YouTube Music pauses when it isn't on screen.
   - Suggestions always appear: if YouTube Music doesn't share the song's id, VibeDeck finds it in the catalog. Once it learns how the app writes its ids, it reads them directly and starts songs by id (no search, no app switching).
   - Without Pear, the empty-deck message now says to play something in YouTube Music.
+  - Fixed: the *Open YouTube Music* button, and the notice now fits phone screens (button below the text).
   - Ideas from KDE Connect and Google's Media Controller Test (open source); same engine as *TIDAL on this device* in the Sonos edition.
 - Phones: the vibe filter and the country picker share one row above the queue, and the player is more compact so the volume always fits.
 - Performance: very light (a local call twice a second, no extra network). The APK is bigger because it now carries the VibeDeck server; in PC-console mode nothing extra runs.

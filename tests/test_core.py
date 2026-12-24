@@ -1432,3 +1432,13 @@ def test_android_learns_media_id_format_and_plays_by_id():
     assert b.play({"id": "BBBBBBBBBB2", "title": "Fuel", "artist": "Metallica"})
     assert tried[0] == ("media_id", "ytm:BBBBBBBBBB2") and b.method == "media_id"
     assert b.state()["tidal_id"] == "BBBBBBBBBB2"     # read straight from the media id now
+
+
+def test_android_open_buttons_call_the_app():
+    calls = []
+    mb = FakeMB()
+    mb.openApp = lambda: calls.append("app")
+    mb.openAccessSettings = lambda: calls.append("access")
+    b = _bridge(mb)
+    b.open_app(); b.open_access()
+    assert calls == ["app", "access"]
