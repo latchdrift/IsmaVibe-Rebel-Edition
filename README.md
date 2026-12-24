@@ -116,15 +116,53 @@ That's all. No names, no songs, no listening history, no device details, no cook
 - Pear has plugins (ad blocking, downloads). IsmaVibe doesn't need or use any of them.
 - YouTube, YouTube Music and Google are trademarks of Google LLC. This project is not affiliated with or endorsed by Google.
 
-## Credits
+## Why I built this
 
-- Player and queue: [Pear Desktop](https://github.com/pear-devs/pear-desktop) (MIT).
-- Suggestions: YouTube Music radio, through [ytmusicapi](https://github.com/sigma67/ytmusicapi) (MIT).
-- BPM and key: [GetSongBPM](https://getsongbpm.com) and [Deezer](https://www.deezer.com).
-- Genres: [Deezer](https://www.deezer.com), [MusicBrainz](https://musicbrainz.org) and GetSongBPM.
-- Lyrics: [LRCLIB](https://lrclib.net). Lyrics belong to their authors and publishers.
-- Artist info: members, years and country from [Wikidata](https://www.wikidata.org) (CC0), with [MusicBrainz](https://musicbrainz.org) as a fallback; reviews from [Wikipedia](https://www.wikipedia.org) (CC BY-SA 4.0). Each card credits and links its article.
-- Styles and Colors: designed and built by [SERRAFON](https://github.com/SERRAFON) ([his module](https://github.com/Serrafon/Style-and-Colors----VibeDeck-Rebel-Edition-for-YM-)).
+I've always been a DJ in silence. The kind of person who, at a gathering, is already thinking about the next song: reading the room, knowing when to turn it up and when to let the music breathe, without ever having had a booth.
+
+IsmaVibe was born from that: wanting the music at home to sound like someone was taking care of it. One song leading into the next without breaking the vibe, and anyone, from a tablet or a phone, able to join in.
+
+I built it on nights and weekends, with my family as its first audience. My kids pitched in: one wanted the DJ to travel the world, and another laughed at a zombie hand that looked like a Pac-Man ghost, until we got it right. My friends tested it song by song. That's why IsmaVibe carries a little of each of them.
+
+It's free and it will stay free. It isn't a product: it's my way of thanking music for everything it has given me. If a song it suggested ever made you close your eyes or pull someone up to dance, it was worth it.
+
+Thanks for letting it play in your home.
+
+— **Isma** · *latchdrift* · Bogotá · [github.com/latchdrift/IsmaVibe-Rebel-Edition](https://github.com/latchdrift/IsmaVibe-Rebel-Edition) · free software (GPL)
+
+## Thanks
+
+**Thanks to…** For a song to play and the next ones to show up, many pieces have to work together. These are them:
+
+**The ones that make the music play**
+
+- **[Pear Desktop](https://github.com/pear-devs/pear-desktop)**, the free YouTube Music app the community built, with the local API that lets other apps read the song and edit the queue.
+- **[ytmusicapi](https://github.com/sigma67/ytmusicapi)**, for the catalog, the covers and each song's "radio", where the suggestions come from. Together they opened the door YouTube Music never did.
+- **Android's media-session API**, the one watches and cars use, for letting IsmaVibe drive the YouTube Music app on your phone like a remote. The idea came from two open projects: [KDE Connect](https://invent.kde.org/network/kdeconnect-android) and Google's [Media Controller Test](https://github.com/googlesamples/android-media-controller).
+
+**The ones that give each song meaning**
+
+- **[GetSongBPM](https://getsongbpm.com) and [Deezer](https://www.deezer.com)**, for BPM and key. With them and the **Camelot wheel**, the one DJs use to mix in harmony, IsmaVibe decides whether a song keeps, raises or lowers the energy.
+- **[Last.fm](https://www.last.fm)**, for similar songs when the catalog falls short.
+- **[MusicBrainz](https://musicbrainz.org) and Deezer**, for the genres made by the community and music lovers.
+- **[LRCLIB](https://lrclib.net)**, the free and open lyrics database.
+- **[Wikidata](https://www.wikidata.org) and [Wikipedia](https://www.wikipedia.org)**, for each artist's members, country and story. Thanks to them, *Explore a country* can travel through the music of any corner of the world.
+
+**The ones that make it work on any screen**
+
+- **[Python](https://www.python.org)**, the heart of IsmaVibe, and **[Chaquopy](https://chaquo.com/chaquopy/)**, which carries all of it inside an Android app.
+- **Kotlin and Android's WebView**, for the TV, tablet and phone app that finds your PC on the network by itself.
+- **Windows and its per-process audio capture**, which sends only Pear's sound to the TV and nothing else, and its mixer, which lets the deck set Pear's volume.
+- **[GitHub Actions](https://github.com/features/actions)**, which builds and signs every version in the cloud, and **[Obtainium](https://github.com/ImranR98/Obtainium)**, which delivers it to everyone without app stores.
+- **[GoatCounter](https://www.goatcounter.com)**, for counting active users without collecting a single piece of personal data.
+
+**The ones who gave it a soul**
+
+- **[SERRAFON](https://github.com/SERRAFON)**, who first pointed me to Pear Desktop (this edition exists because of him), designed and built *Styles and Colors* ([his module](https://github.com/Serrafon/Style-and-Colors----VibeDeck-Rebel-Edition-for-YM-)), and tests every version before anyone else.
+- **My family**, who listened to it, criticized it and gave it ideas: a DJ who travels the world, and a zombie hand that had to stop looking like a Pac-Man ghost.
+- The **pixel DJ**, his 210 flags, his landscapes and his graveyard: all drawn by hand, dot by dot, copied from no one.
+
+*Data licenses:* Wikidata facts are CC0; Wikipedia reviews are CC BY-SA 4.0, and each card credits and links its article. Lyrics belong to their authors and publishers.
 
 Special thanks to [SERRAFON](https://github.com/SERRAFON), who first pointed me to Pear Desktop. That tip is the reason this edition exists.
 
@@ -184,3 +222,49 @@ Gracias especiales a [SERRAFON](https://github.com/SERRAFON), que me dio la prim
 **Tester:** [SERRAFON](https://github.com/SERRAFON) prueba cada versión de la Rebel en su propio equipo: las pausas que Pear no avisa, el sonido en el TV, los géneros en *Mantener*… Sin él no podríamos confirmar estas funciones.
 
 Idea, diseño y decisiones de latchdrift, con la IA como copiloto de programación.
+
+### Por qué lo hice
+
+Siempre fui un DJ en silencio. De esos que en una reunión están pendientes de la siguiente canción, que leen el ambiente y saben cuándo subirle y cuándo dejar que la música respire, aunque nunca hayan tenido una cabina.
+
+IsmaVibe nació de eso: de querer que la música de mi casa sonara como si alguien la estuviera cuidando. Que una canción llevara a la otra sin cortar la vibra, y que cualquiera, desde una tablet o un celular, pudiera sumarse.
+
+Lo construí en mis noches y fines de semana, con mi familia como primer público. Mis hijos le pusieron ideas. Uno quiso que el DJ viajara por el mundo y otro se rió de una mano de zombi que parecía un fantasma de Pac-Man, hasta que quedó bien. Mis amigos lo probaron canción por canción. Por eso IsmaVibe tiene un poco de cada uno de ellos.
+
+Es gratis y lo seguirá siendo. No es un producto: es mi forma de agradecerle a la música todo lo que me ha dado. Si alguna vez una canción que te sugirió te hizo cerrar los ojos o sacar a bailar a alguien, ya valió la pena.
+
+Gracias por dejarlo sonar en tu casa.
+
+— **Isma** · *latchdrift* · Bogotá · [github.com/latchdrift/IsmaVibe-Rebel-Edition](https://github.com/latchdrift/IsmaVibe-Rebel-Edition) · software libre (GPL)
+
+### Agradecimientos
+
+**Gracias a…** Para que suene una canción y aparezcan las siguientes, muchas piezas tienen que trabajar juntas. Estas son:
+
+**Los que hacen sonar la música**
+
+- **[Pear Desktop](https://github.com/pear-devs/pear-desktop)**, la app libre de YouTube Music que hizo la comunidad, con la API local que deja leer la canción y editar la cola.
+- **[ytmusicapi](https://github.com/sigma67/ytmusicapi)**, por el catálogo, las portadas y la «radio» de cada canción, de donde salen las sugerencias. Entre las dos abrieron la puerta que YouTube Music nunca abrió.
+- **Android y su API de sesiones de medios**, la misma que usan los relojes y los carros, por dejar que IsmaVibe maneje la app de YouTube Music de tu celular como un control remoto. La idea salió de dos proyectos abiertos: [KDE Connect](https://invent.kde.org/network/kdeconnect-android) y el [Media Controller Test](https://github.com/googlesamples/android-media-controller) de Google.
+
+**Los que le dan sentido a cada canción**
+
+- **[GetSongBPM](https://getsongbpm.com) y [Deezer](https://www.deezer.com)**, por el BPM y la tonalidad. Con esos datos y la **rueda de Camelot**, la misma que usan los DJ para mezclar en armonía, IsmaVibe decide si una canción mantiene, sube o baja la energía.
+- **[Last.fm](https://www.last.fm)**, por las canciones parecidas cuando el catálogo no alcanza.
+- **[MusicBrainz](https://musicbrainz.org) y Deezer**, por los géneros que hacen la comunidad y los melómanos.
+- **[LRCLIB](https://lrclib.net)**, la base de letras libre y abierta.
+- **[Wikidata](https://www.wikidata.org) y [Wikipedia](https://www.wikipedia.org)**, por los integrantes, el país y la historia de cada artista. Gracias a ellas, *Explorar un país* puede recorrer la música de cualquier rincón del mundo.
+
+**Los que lo hacen funcionar en cualquier pantalla**
+
+- **[Python](https://www.python.org)**, el corazón de IsmaVibe, y **[Chaquopy](https://chaquo.com/chaquopy/)**, que lo lleva completo adentro de una app de Android.
+- **Kotlin y el WebView de Android**, por la app de TV, tablet y celular que encuentra tu PC sola en la red.
+- **Windows y su captura de audio por proceso**, que manda a la TV solo el sonido de Pear, nada más, y su mezclador, que deja manejar el volumen de Pear desde la consola.
+- **[GitHub Actions](https://github.com/features/actions)**, que compila y firma cada versión en la nube, y **[Obtainium](https://github.com/ImranR98/Obtainium)**, que se la lleva a todos sin tiendas de por medio.
+- **[GoatCounter](https://www.goatcounter.com)**, por contar usuarios activos sin recoger un solo dato personal.
+
+**Los que le pusieron alma**
+
+- **[SERRAFON](https://github.com/SERRAFON)**, que me mostró Pear Desktop (por él existe esta edición), diseñó y programó *Estilos y Colores* ([su módulo](https://github.com/Serrafon/Style-and-Colors----VibeDeck-Rebel-Edition-for-YM-)) y prueba cada versión antes que nadie.
+- **Mi familia**, que lo escuchó, lo criticó y le dio ideas: un DJ que viaja por el mundo, y una mano de zombi que tuvo que dejar de parecer un fantasma de Pac-Man.
+- El **DJ en pixeles**, sus 210 banderas, sus paisajes y su cementerio: todo dibujado a mano, punto por punto, sin copiar a nadie.

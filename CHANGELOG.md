@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **About.** The quick guide (❓) ends with an *About* section: technical thanks to every piece IsmaVibe stands on, grouped and folded (Pear Desktop, ytmusicapi and Android's media sessions; the data that gives each song meaning; what makes it run on any screen, including Windows' per-process audio capture; and the people who gave it a soul), followed by why it was built, signed by Isma. Same text in the README, in English and Spanish. Performance: none, it's text shown only when the guide is open.
+
 ## 0.7.0
 
 - **New name: VibeDeck is now IsmaVibe.** We found that many other projects already use the name VibeDeck for very different things (music player apps in the stores, a dating app, a hardware controller, AI-coding tools and dozens of GitHub repositories), so the project now has a name of its own: **IsmaVibe Rebel Edition for YM**, from Ismael. Same app and features; the Android app updates as usual and keeps your settings, and the old GitHub links redirect to the new ones.
