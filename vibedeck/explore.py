@@ -28,7 +28,7 @@ import requests
 log = logging.getLogger("vibedeck.explore")
 
 SPARQL = "https://query.wikidata.org/sparql"
-UA = "VibeDeck (https://github.com/latchdrift; country explorer)"
+UA = "IsmaVibe (https://github.com/latchdrift; country explorer)"
 KEEP_DAYS = 14
 MAX_ARTISTS = 24          # artists asked for on the music service
 PER_ARTIST = 3            # songs kept per artist

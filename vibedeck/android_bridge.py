@@ -1,11 +1,11 @@
 """Plays through a music app on this same Android phone or tablet.
 
-In the Android app of VibeDeck Rebel Edition the player is the YouTube Music
+In the Android app of IsmaVibe Rebel Edition the player is the YouTube Music
 app itself (Premium: without it, YouTube Music pauses when it isn't on
 screen). The Android side (MediaBridge.kt) reads and controls it through
 Android's public media session API, like a Bluetooth remote or Android Auto.
 
-What a remote can't do is put songs in the app's own queue. So VibeDeck
+What a remote can't do is put songs in the app's own queue. So IsmaVibe
 keeps its own queue here and starts each song itself when the current one
 is about to end. To start one particular song it tries the standard ways
 Android offers (play-from-search, the song's link, play-from-URI, the
@@ -31,7 +31,7 @@ VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 YTMUSIC = {
     "name": "YouTube Music",
     "jclass": "io.github.latchdrift.vibedeckrebel.MediaBridge",
-    # media_id is only tried once VibeDeck has learned how the app writes its ids
+    # media_id is only tried once IsmaVibe has learned how the app writes its ids
     "methods": ("media_id", "search", "link", "uri_web", "intent"),
     "valid_id": lambda i: bool(VIDEO_ID.match(i)),
 }
@@ -63,17 +63,17 @@ class AndroidBridge:
         self.resolver = resolver          # (artist, title) -> catalog track dict or None
         self.method = method if method in app["methods"] else ""
         self.on_method = on_method        # called when a working method is found
-        self.queue: list[dict] = []       # VibeDeck's own "up next"
-        self.played: list[str] = []       # ids started by VibeDeck this session
-        self.current: dict | None = None  # the song VibeDeck started last
+        self.queue: list[dict] = []       # IsmaVibe's own "up next"
+        self.played: list[str] = []       # ids started by IsmaVibe this session
+        self.current: dict | None = None  # the song IsmaVibe started last
         self.error = ""
         self.busy = False
-        self.starting = None              # {"title", "artist"} while VibeDeck starts a song
+        self.starting = None              # {"title", "artist"} while IsmaVibe starts a song
         self.attempts: list[dict] = []    # last tries, for /api/diag
         self.mid_tpl = ""                 # how the app writes media ids, e.g. "{id}" or "vid:{id}"
         self.last_lookup = ""             # last catalog lookup problem, for /api/diag
         self.picker = picker              # state -> best suggestion (for ⏭ with an empty queue)
-        self.history: list[dict] = []     # songs VibeDeck started, for ⏮
+        self.history: list[dict] = []     # songs IsmaVibe started, for ⏮
         self._ids: dict[str, dict | None] = {}
         self._resolving: set[str] = set()
         self._lock = threading.RLock()
@@ -262,7 +262,7 @@ class AndroidBridge:
             with self._lock:
                 item = self.queue[0] if self.queue else None
             if not item and self.picker:
-                # the app's own queue only holds the song VibeDeck started, so its ⏭ goes
+                # the app's own queue only holds the song IsmaVibe started, so its ⏭ goes
                 # nowhere: take the best suggestion instead (what the Auto-DJ would pick)
                 try:
                     pick = self.picker(self.state(queue_preview=0))
@@ -285,7 +285,7 @@ class AndroidBridge:
             with self._lock:
                 if (r.get("position_ms") or 0) < 5000 and len(self.history) >= 2:
                     prev = self.history[-2]
-            if prev:   # the app can't go back either: VibeDeck replays the song before
+            if prev:   # the app can't go back either: IsmaVibe replays the song before
                 cur = self.history.pop()
                 self.history.pop()
                 with self._lock:
@@ -393,7 +393,7 @@ class AndroidBridge:
                     return True
             self._note(m, "sent, song didn't change: " + self.raw().get("title", ""), item)
             log.info("the app did not start %s with %s", item.get("title"), m)
-        self.error = (f"{self.room} no aceptó la canción que eligió VibeDeck. Abre {self.room}, pon cualquier "
+        self.error = (f"{self.room} no aceptó la canción que eligió IsmaVibe. Abre {self.room}, pon cualquier "
                       "canción y vuelve a intentarlo.")
         return False
 

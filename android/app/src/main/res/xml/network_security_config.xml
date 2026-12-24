@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The console is served by VibeDeck on a PC of the home network (plain
+<!-- The console is served by IsmaVibe on a PC of the home network (plain
      http on a local address the app can't know in advance). Pages from the
      internet (cover art, lyrics links) are https anyway. -->
 <network-security-config>

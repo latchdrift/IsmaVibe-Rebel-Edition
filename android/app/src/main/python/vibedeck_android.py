@@ -1,4 +1,4 @@
-"""Android entry point: runs the VibeDeck server inside the app.
+"""Android entry point: runs the IsmaVibe server inside the app.
 
 Called from VibeDeckService (Kotlin) on a background thread:
     serve(files_dir)  -> blocks until stop() is called

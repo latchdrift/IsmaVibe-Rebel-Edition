@@ -1,4 +1,4 @@
-/* VibeDeck · Colores (paleta de todo el entorno, fondo incluido)
+/* IsmaVibe · Colores (paleta de todo el entorno, fondo incluido)
    ---------------------------------------------------------------
    original   rosa y morado (the app's own colors)
    oceano     turquesa y azul

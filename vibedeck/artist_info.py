@@ -294,9 +294,9 @@ class DemoArtistInfo:
                 "members": [{"name": "Ana Ruiz", "begin": "2009", "end": "", "ended": False, "original": True, "roles": ["lead vocals"]},
                             {"name": "Leo Prada", "begin": "2009", "end": "", "ended": False, "original": True, "roles": ["guitar"]},
                             {"name": "Tomás Gil", "begin": "2009", "end": "2015", "ended": True, "original": True, "roles": ["drums"]}],
-                "bio": (f"{name} is a made-up band for VibeDeck's demo mode. "
+                "bio": (f"{name} is a made-up band for IsmaVibe's demo mode. "
                         "The summary of its Wikipedia article would show here.") if lang == "en" else
-                       (f"{name} es una banda inventada para el modo demo de VibeDeck. "
+                       (f"{name} es una banda inventada para el modo demo de IsmaVibe. "
                         "Aquí aparecería el resumen de su artículo en Wikipedia."),
                 "bio_lang": lang, "wiki_title": name, "wiki_url": "https://es.wikipedia.org/wiki/Wikipedia",
                 "wd_url": "https://www.wikidata.org", "mb_url": ""}

@@ -1,6 +1,6 @@
 """Pear's sound, sent to the TV (or any deck that asks for it).
 
-Pear plays on this PC. When a deck turns on "Audio en esta TV", VibeDeck
+Pear plays on this PC. When a deck turns on "Audio en esta TV", IsmaVibe
 captures only Pear's own sound with Windows' per-app loopback (Windows 10
 2004 or later): no WhatsApp voice notes, no notifications, nothing else
 from the PC. The deck receives plain 16-bit stereo PCM at 48 kHz

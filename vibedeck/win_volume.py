@@ -1,7 +1,7 @@
 """Volume of the Pear Desktop app in the Windows volume mixer.
 
 Pear's API passes volume changes to a YouTube Music page control that no
-longer listens, so when Pear runs on this same Windows PC VibeDeck sets the
+longer listens, so when Pear runs on this same Windows PC IsmaVibe sets the
 app's own slider in the Windows mixer instead (only Pear's, never the PC's
 master volume or other apps). Needs pycaw (installed on Windows only).
 """
@@ -59,7 +59,7 @@ def sounding(utilities=None) -> bool | None:
     None if we can't tell (no session, muted slider, or the meter failed).
 
     Pear's API doesn't always report a pause made from Pear itself, the
-    media keys or Windows, so VibeDeck listens to the app's level meter."""
+    media keys or Windows, so IsmaVibe listens to the app's level meter."""
     try:
         from pycaw.pycaw import IAudioMeterInformation
     except ImportError:

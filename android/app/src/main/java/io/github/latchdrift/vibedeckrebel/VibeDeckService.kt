@@ -19,7 +19,7 @@ import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 
 /**
- * Runs the VibeDeck Python server in the background so the deck and
+ * Runs the IsmaVibe Python server in the background so the deck and
  * Auto-DJ keep working with the screen off. Shown as an ongoing
  * notification with a Stop action.
  */
@@ -94,7 +94,7 @@ class VibeDeckService : Service() {
             try {
                 Python.getInstance().getModule("vibedeck_android").callAttr("serve", dir)
             } catch (t: Throwable) {
-                Log.e(TAG, "VibeDeck server stopped", t)
+                Log.e(TAG, "IsmaVibe server stopped", t)
             }
         }, "vibedeck-server").apply { isDaemon = true; start() }
     }
@@ -113,7 +113,7 @@ class VibeDeckService : Service() {
     }
 
     companion object {
-        const val TAG = "VibeDeck"
+        const val TAG = "IsmaVibe"
         const val CHANNEL = "vibedeck"
         const val NOTIF_ID = 42
         const val ACTION_STOP = "io.github.latchdrift.vibedeckrebel.STOP"

@@ -2,6 +2,7 @@
 
 ## 0.7.0
 
+- **New name: VibeDeck is now IsmaVibe.** We found that many other projects already use the name VibeDeck for very different things (music player apps in the stores, a dating app, a hardware controller, AI-coding tools and dozens of GitHub repositories), so the project now has a name of its own: **IsmaVibe Rebel Edition for YM**, from Ismael. Same app and features; the Android app updates as usual and keeps your settings, and the old GitHub links redirect to the new ones.
 - **No PC? YouTube Music on the phone (beta, Premium).** The Android app can now run VibeDeck by itself and drive the YouTube Music app on the same phone or tablet, like a remote, with every deck feature: suggestions, BPM and key, Auto-DJ, DJ mode, Explore a country and favorites. Tap *📱 Use YouTube Music here* on the screen that looks for a PC.
   - Reads and controls YouTube Music (song, cover, position, play/pause, next, previous, seek, volume) through Android's public media-session API. Needs *Notification access* once; VibeDeck reads no notifications.
   - VibeDeck keeps its own "up next" and starts each song when the current one is about to end. To start a particular song it tries play-from-search, the song's link, play-from-URI and the Assistant's play intent, and remembers the one YouTube Music accepts. YouTube Music shares each song's own id, so BPM, key and suggestions need no extra search.

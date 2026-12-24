@@ -1,4 +1,4 @@
-"""VibeDeck HTTP server: serves the tablet UI and a small JSON API."""
+"""IsmaVibe HTTP server: serves the tablet UI and a small JSON API."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def _sig(title: str, artist: str) -> tuple[str, str]:
 class Engine:
     """Glue between the player (Pear Desktop), the catalog (YouTube Music)
     and the vibe scoring. Attribute names (bridge, tidal) are kept from
-    VibeDeck for Sonos so both editions share the same engine."""
+    IsmaVibe for Sonos so both editions share the same engine."""
 
     def __init__(self, bridge, tidal, lastfm, n_suggestions=8):
         self.bridge = bridge
@@ -123,7 +123,7 @@ class Engine:
             old = self.bridge
             if old is not None and hasattr(old, "close"):
                 old.close()
-            self.tidal = YTMusicClient(cfg.get("language", "es"))   # the catalog (name kept from VibeDeck)
+            self.tidal = YTMusicClient(cfg.get("language", "es"))   # the catalog (name kept from IsmaVibe)
             if on_android() and cfg.get("player", "android") == "android":
                 # inside the Android app: drive the YouTube Music app on this phone/tablet
                 from .android_bridge import AndroidBridge, YTMUSIC
@@ -478,7 +478,7 @@ class Engine:
 
 
 def proxy_art(url: str) -> str:
-    """Route Sonos speaker artwork (http://<lan-ip>:1400/...) through VibeDeck
+    """Route Sonos speaker artwork (http://<lan-ip>:1400/...) through IsmaVibe
     so any browser can show it; leave other URLs untouched."""
     if url and _sonos_art_ok(url):
         return "/art?u=" + quote(url, safe="")
@@ -497,7 +497,7 @@ def _sonos_art_ok(url: str) -> bool:
 
 def make_handler(engine: Engine):
     class Handler(BaseHTTPRequestHandler):
-        server_version = f"VibeDeck/{__version__}"
+        server_version = f"IsmaVibe/{__version__}"
 
         def log_message(self, fmt, *args):  # quieter console
             log.debug("%s - %s", self.address_string(), fmt % args)
@@ -541,7 +541,7 @@ def make_handler(engine: Engine):
             deck keeps listening."""
             hub = getattr(engine, "tv_audio", None)
             if not hub:
-                return self._json({"error": "TV audio needs VibeDeck and Pear on the same Windows PC"}, 404)
+                return self._json({"error": "TV audio needs IsmaVibe and Pear on the same Windows PC"}, 404)
             q = hub.subscribe()
             try:
                 self.send_response(200)
@@ -695,7 +695,7 @@ def make_handler(engine: Engine):
                 if u.path == "/api/android":
                     act = b.get("action")
                     if not hasattr(engine.bridge, "open_access"):
-                        raise ValueError("VibeDeck is not playing through an app on this device")
+                        raise ValueError("IsmaVibe is not playing through an app on this device")
                     if act == "access":
                         engine.bridge.open_access()
                     elif act in ("tidal", "app"):
@@ -822,7 +822,7 @@ def build(cfg: dict, demo: bool = False, cfg_path: Path | None = None):
     engine.apply_config(cfg, force_demo=demo)
     engine.autodj = AutoDJ(engine, str(cfg.get("autodj", "end")), int(cfg.get("autodj_lead_seconds", 25)))
     engine.autodj.start()
-    # Pear's sound for the TV: only where VibeDeck runs next to Pear on Windows
+    # Pear's sound for the TV: only where IsmaVibe runs next to Pear on Windows
     local = str(cfg.get("pear_host", "127.0.0.1")) in ("127.0.0.1", "localhost", "::1")
     engine.tv_audio = tv_audio.AudioHub() if (local and not engine.demo and tv_audio.available()) else None
     srv = ThreadingHTTPServer((cfg["host"], int(cfg["port"])), make_handler(engine))
@@ -833,7 +833,7 @@ def build(cfg: dict, demo: bool = False, cfg_path: Path | None = None):
 def run(cfg: dict, demo: bool = False, cfg_path: Path | None = None):
     engine, srv = build(cfg, demo, cfg_path)
     url = f"http://localhost:{cfg['port']}"
-    print(f"\n  VibeDeck {__version__}{' (DEMO)' if engine.demo else ''} running")
+    print(f"\n  IsmaVibe {__version__}{' (DEMO)' if engine.demo else ''} running")
     print(f"  On this device: {url}")
     try:
         import socket

@@ -39,9 +39,9 @@ import java.net.SocketTimeoutException
 import java.net.URL
 
 /**
- * VibeDeck Rebel Edition console for TVs, tablets and phones.
+ * IsmaVibe Rebel Edition console for TVs, tablets and phones.
  *
- * The music runs in Pear Desktop on a PC, next to the VibeDeck server. This app
+ * The music runs in Pear Desktop on a PC, next to the IsmaVibe server. This app
  * finds that PC on the home Wi-Fi (one UDP broadcast, port 47800), remembers it
  * and shows its console full screen. If the PC can't be found, it asks for the
  * address once.
@@ -60,8 +60,8 @@ class MainActivity : AppCompatActivity() {
         get() = prefs.getString("server", null)
         set(v) = prefs.edit().putString("server", v).apply()
 
-    // "pc": show the console of a PC running VibeDeck + Pear (the original way)
-    // "device": run VibeDeck here and drive the YouTube Music app on this phone/tablet
+    // "pc": show the console of a PC running IsmaVibe + Pear (the original way)
+    // "device": run IsmaVibe here and drive the YouTube Music app on this phone/tablet
     private var mode: String
         get() = prefs.getString("mode", "pc") ?: "pc"
         set(v) = prefs.edit().putString("mode", v).apply()
@@ -109,7 +109,7 @@ class MainActivity : AppCompatActivity() {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         ContextCompat.startForegroundService(this, Intent(this, VibeDeckService::class.java))
-        status(tr("Iniciando VibeDeck en este dispositivo…", "Starting VibeDeck on this device…"), "")
+        status(tr("Iniciando IsmaVibe en este dispositivo…", "Starting IsmaVibe on this device…"), "")
         background {
             var ok = false
             val until = System.currentTimeMillis() + 40_000   // the first start unpacks Python
@@ -120,7 +120,7 @@ class MainActivity : AppCompatActivity() {
             searching = false
             handler.post {
                 if (ok) openDeck(LOCAL)
-                else showPicker(tr("VibeDeck no arrancó en este dispositivo. Intenta otra vez.", "VibeDeck didn't start on this device. Try again."))
+                else showPicker(tr("IsmaVibe no arrancó en este dispositivo. Intenta otra vez.", "IsmaVibe didn't start on this device. Try again."))
             }
         }
     }
@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity() {
     private fun scan() {
         if (searching) return
         searching = true
-        status(tr("Buscando VibeDeck en tu red…", "Looking for VibeDeck on your network…"), "")
+        status(tr("Buscando IsmaVibe en tu red…", "Looking for IsmaVibe on your network…"), "")
         background {
             val list = discover()
             searching = false
@@ -157,13 +157,13 @@ class MainActivity : AppCompatActivity() {
                 found = list
                 when {
                     list.size == 1 -> { server = list[0].first; openDeck(list[0].first) }
-                    else -> showPicker(if (list.isEmpty()) tr("No encontré un PC con VibeDeck en esta red.", "I couldn't find a PC running VibeDeck on this network.") else "")
+                    else -> showPicker(if (list.isEmpty()) tr("No encontré un PC con IsmaVibe en esta red.", "I couldn't find a PC running IsmaVibe on this network.") else "")
                 }
             }
         }
     }
 
-    /** One broadcast, every VibeDeck on the Wi-Fi answers "VIBEDECK <port> <name>". */
+    /** One broadcast, every IsmaVibe on the Wi-Fi answers "VIBEDECK <port> <name>". */
     private fun discover(): List<Pair<String, String>> {
         val out = LinkedHashMap<String, String>()
         val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
@@ -247,7 +247,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun status(title: String, detail: String) {
         onDeck = false
-        page("""<div class="box"><div class="logo">Vibe<b>Deck</b><small>REBEL EDITION FOR YM</small></div>
+        page("""<div class="box"><div class="logo">Isma<b>Vibe</b><small>REBEL EDITION FOR YM</small></div>
             <p class="big">${esc(title)}</p><p>${esc(detail)}</p><div class="dots"><i></i><i></i><i></i></div></div>""")
     }
 
@@ -258,16 +258,16 @@ class MainActivity : AppCompatActivity() {
         val last = server?.removePrefix("http://")?.trimEnd('/') ?: ""
         page("""
           <div class="box">
-            <div class="logo">Vibe<b>Deck</b><small>REBEL EDITION FOR YM</small></div>
-            <p class="big">${tr("¿Dónde corre VibeDeck?", "Where is VibeDeck running?")}</p>
-            <p>${esc(note)} ${tr("Abre VibeDeck en el PC que tiene Pear Desktop (scripts\\start-windows.bat) y vuelve a buscar, o escribe la dirección que muestra su ventana (\"From the tablet\").",
-                                 "Open VibeDeck on the PC that has Pear Desktop (scripts\\start-windows.bat) and search again, or type the address its window shows (\"From the tablet\").")}</p>
+            <div class="logo">Isma<b>Vibe</b><small>REBEL EDITION FOR YM</small></div>
+            <p class="big">${tr("¿Dónde corre IsmaVibe?", "Where is IsmaVibe running?")}</p>
+            <p>${esc(note)} ${tr("Abre IsmaVibe en el PC que tiene Pear Desktop (scripts\\start-windows.bat) y vuelve a buscar, o escribe la dirección que muestra su ventana (\"From the tablet\").",
+                                 "Open IsmaVibe on the PC that has Pear Desktop (scripts\\start-windows.bat) and search again, or type the address its window shows (\"From the tablet\").")}</p>
             <div id="list"></div>
             <div class="row"><input id="host" placeholder="192.168.1.90:5000" value="${esc(last)}" inputmode="url">
               <button id="go" onclick="VD.connect(document.getElementById('host').value, '')">${tr("Conectar", "Connect")}</button></div>
             <button id="again" onclick="VD.scan()">${tr("Buscar otra vez", "Search again")}</button>
-            <p style="margin-top:22px">${tr("¿Sin PC? Con YouTube Music Premium, VibeDeck puede manejar la app de YouTube Music de este mismo celular o tablet.",
-                                         "No PC? With YouTube Music Premium, VibeDeck can drive the YouTube Music app on this same phone or tablet.")}</p>
+            <p style="margin-top:22px">${tr("¿Sin PC? Con YouTube Music Premium, IsmaVibe puede manejar la app de YouTube Music de este mismo celular o tablet.",
+                                         "No PC? With YouTube Music Premium, IsmaVibe can drive the YouTube Music app on this same phone or tablet.")}</p>
             <button id="here" onclick="VD.useDevice()">📱 ${tr("Usar YouTube Music aquí", "Use YouTube Music here")}</button>
             <p id="err" class="err"></p>
           </div>
@@ -359,7 +359,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
-                // the PC went away (VibeDeck closed, PC asleep): look for it again, never Android's error page
+                // the PC went away (IsmaVibe closed, PC asleep): look for it again, never Android's error page
                 if (req.isForMainFrame && onDeck) handler.post { start() }
             }
 

@@ -7,7 +7,7 @@
   spaced, and every answer is cached on disk.
 - Backup community source: the artist's genres on GetSongBPM (same key as for
   BPM/key). Used when MusicBrainz is busy or declines (it answers 503 when an
-  IP goes over ~1 request/second, e.g. several VibeDecks on the same network).
+  IP goes over ~1 request/second, e.g. several IsmaVibes on the same network).
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ log = logging.getLogger("vibedeck.genres")
 DEEZER = "https://api.deezer.com"
 MB = "https://musicbrainz.org/ws/2"
 GSB_SEARCH = "https://api.getsong.co/search/"
-UA = f"VibeDeck-Rebel/{__version__} ( https://github.com/latchdrift/VibeDeck-Rebel-Edition )"
+UA = f"IsmaVibe-Rebel/{__version__} ( https://github.com/latchdrift/IsmaVibe-Rebel-Edition )"
 MISS_RETRY = 3 * 24 * 3600
 MAX_SUBS = 2
 

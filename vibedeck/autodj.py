@@ -5,7 +5,7 @@ Modes
   end     - (default) waits until the Sonos queue is about to run out,
             then adds the best match, so your own queue is respected
   always  - near the end of every song, puts the best match right after
-            it, unless someone (a person or another VibeDeck) already
+            it, unless someone (a person or another IsmaVibe) already
             queued something during this song: people go first
 
 Runs in the server, not in the browser, so it keeps working when the

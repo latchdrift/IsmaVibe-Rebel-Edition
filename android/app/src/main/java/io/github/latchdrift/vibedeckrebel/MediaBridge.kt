@@ -24,13 +24,13 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 /**
- * Lets VibeDeck drive the YouTube Music app on this same phone or tablet, the way
+ * Lets IsmaVibe drive the YouTube Music app on this same phone or tablet, the way
  * a remote control does, through Android's public media session API
  * (the same one used by Bluetooth headsets, Android Auto and smartwatches).
  *
  * Android only shares other apps' media sessions with apps the user has
  * allowed as a "notification listener" (Settings → Notification access).
- * VibeDeck's listener reads no notifications: it exists only to unlock
+ * IsmaVibe's listener reads no notifications: it exists only to unlock
  * MediaSessionManager.getActiveSessions().
  *
  * The Python server calls these functions through Chaquopy and gets
@@ -39,7 +39,7 @@ import java.io.ByteArrayOutputStream
  * Google's Media Controller Test app (play-from-search / play-from-URI).
  */
 object MediaBridge {
-    private const val TAG = "VibeDeck/Media"
+    private const val TAG = "IsmaVibe/Media"
     const val APP = "com.google.android.apps.youtube.music"
 
     private lateinit var app: Context
@@ -55,7 +55,7 @@ object MediaBridge {
     fun hasAccess(): Boolean =
         ::app.isInitialized && NotificationManagerCompat.getEnabledListenerPackages(app).contains(app.packageName)
 
-    /** Opens Android's "Notification access" screen so the user can allow VibeDeck. */
+    /** Opens Android's "Notification access" screen so the user can allow IsmaVibe. */
     @JvmStatic
     fun openAccessSettings() {
         val i = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -75,7 +75,7 @@ object MediaBridge {
         }
     }
 
-    /** Brings VibeDeck back to the front (after a link opened YouTube Music). */
+    /** Brings IsmaVibe back to the front (after a link opened YouTube Music). */
     @JvmStatic
     fun showDeck() {
         val i = Intent(app, MainActivity::class.java)
@@ -223,7 +223,7 @@ object MediaBridge {
     // ------------------------------------------- play one particular track
     /**
      * Asks YouTube Music to start one song (its videoId). There is no public
-     * "play this id" call for another app, so VibeDeck tries the standard ways
+     * "play this id" call for another app, so IsmaVibe tries the standard ways
      * one at a time; the Python side checks which one really changed the song
      * and remembers it. Returns false when the method can't even be sent.
      *
@@ -318,5 +318,5 @@ object MediaBridge {
     }
 }
 
-/** Only here so Android shares media sessions with VibeDeck. Reads nothing. */
+/** Only here so Android shares media sessions with IsmaVibe. Reads nothing. */
 class MediaListener : NotificationListenerService()

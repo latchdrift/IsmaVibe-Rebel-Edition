@@ -1,4 +1,4 @@
-"""One pace for every Deezer call VibeDeck makes.
+"""One pace for every Deezer call IsmaVibe makes.
 
 Deezer's public API allows about 50 requests every 5 seconds per IP and,
 above that, answers 200 OK with {"error": {"code": 4, "message": "Quota

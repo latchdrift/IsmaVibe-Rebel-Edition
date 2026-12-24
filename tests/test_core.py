@@ -263,7 +263,7 @@ def test_lyrics_lookup_and_cache(tmp_path):
                         "syncedLyrics": "[00:05.00] uno\n[00:09.50] dos"}])
     s = S(script)
     ly = Lyrics(tmp_path / "ly.json", session=s)
-    assert "VibeDeck-Rebel/" in s.headers["User-Agent"]
+    assert "IsmaVibe-Rebel/" in s.headers["User-Agent"]
     out = ly.get("Bebete Vãobora (Remastered)", "Jorge Ben Jor", "Ao Vivo", 180)
     assert out["status"] == "synced" and out["lines"] == [[5.0, "uno"], [9.5, "dos"]]
     n = len(s.calls)
@@ -310,7 +310,7 @@ def test_genres_deezer_plus_musicbrainz(tmp_path, monkeypatch):
            ("/artist/A1", R(200, {"genres": [{"name": "rock", "count": 9}, {"name": "hard rock", "count": 7},
                                             {"name": "glam metal", "count": 4}, {"name": "blues rock", "count": 1}]}))])
     g = G.Genres(tmp_path / "g.json", session=s)
-    assert "VibeDeck-Rebel/" in s.headers["User-Agent"]
+    assert "IsmaVibe-Rebel/" in s.headers["User-Agent"]
     out = g.get("USGF18700001", "Sweet Child O' Mine", "Guns N' Roses")
     assert out["main"] == "Rock" and out["subs"] == ["Hard rock", "Glam metal"] and out["from"] == "artist"
     n = len(s.calls)
@@ -588,7 +588,7 @@ def test_pear_clock_and_volume_when_pear_goes_quiet(tmp_path, monkeypatch):
     fake.request = req
     br = PB.PearBridge(session=fake, token_file=tmp_path / "t.json")
     assert br.state()["position"] == 1
-    now[0] += 30                                 # Pear keeps saying 1 s: VibeDeck counts on its own
+    now[0] += 30                                 # Pear keeps saying 1 s: IsmaVibe counts on its own
     assert br.state()["position"] == 31
     song["isPaused"] = True                      # paused (the deck polls every second): the clock stops
     assert br.state()["position"] == 31
@@ -809,7 +809,7 @@ def test_pc_auto_update(tmp_path):
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
-        top = "latchdrift-VibeDeck-Rebel-Edition-abc123/"
+        top = "latchdrift-IsmaVibe-Rebel-Edition-abc123/"
         z.writestr(top + "vibedeck/__init__.py", '__version__ = "0.3.0"\n')
         z.writestr(top + "vibedeck/new_module.py", "x = 1\n")
         z.writestr(top + "config.json", '{"getsongbpm_api_key": ""}')          # must never replace yours
@@ -1309,7 +1309,7 @@ def test_android_queue_and_end_of_song():
             break
         time.sleep(0.05)
     assert mb.s["title"] == "One" and b.upcoming_ids() == ["aaaaaaaaaa5"]
-    assert b.state()["tidal_id"] == "aaaaaaaaaa6"            # the song VibeDeck started keeps its id
+    assert b.state()["tidal_id"] == "aaaaaaaaaa6"            # the song IsmaVibe started keeps its id
 
 
 def test_android_tidal_jumps_on_its_own():

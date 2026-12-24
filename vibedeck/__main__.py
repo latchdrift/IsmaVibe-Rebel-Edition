@@ -6,7 +6,7 @@ from .server import load_config, run
 
 
 def main():
-    p = argparse.ArgumentParser(prog="vibedeck", description="VibeDeck Rebel Edition for YM")
+    p = argparse.ArgumentParser(prog="vibedeck", description="IsmaVibe Rebel Edition for YM")
     p.add_argument("--config", default=str(Path(__file__).resolve().parent.parent / "config.json"))
     p.add_argument("--demo", action="store_true", help="fake speakers and music, no setup needed")
     p.add_argument("--port", type=int)

@@ -4,7 +4,7 @@ LRCLIB is a free, open lyrics database. It needs no API key; it asks every
 client to identify itself in the User-Agent. Synced lyrics come in LRC format
 ("[01:23.45] line"), so the panel can highlight the line that is playing.
 
-VibeDeck ships no lyrics: they are fetched at play time for display at home.
+IsmaVibe ships no lyrics: they are fetched at play time for display at home.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from . import __version__
 log = logging.getLogger("vibedeck.lyrics")
 
 API = "https://lrclib.net/api"
-UA = f"VibeDeck-Rebel/{__version__} (https://github.com/latchdrift/VibeDeck-Rebel-Edition)"
+UA = f"IsmaVibe-Rebel/{__version__} (https://github.com/latchdrift/IsmaVibe-Rebel-Edition)"
 _LRC = re.compile(r"\[(\d+):(\d+(?:\.\d+)?)\]")
 NOT_FOUND_RETRY = 3 * 24 * 3600     # ask again for a missing song after 3 days
 

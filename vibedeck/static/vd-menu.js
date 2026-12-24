@@ -1,4 +1,4 @@
-/* VibeDeck · menús desplegables (los usan Estilos y Colores)
+/* IsmaVibe · menús desplegables (los usan Estilos y Colores)
    ---------------------------------------------------------------
    Load after the page's main <script>. Uses from it: $, kbMode.
    A menu is a .pop element that opens under its header button.

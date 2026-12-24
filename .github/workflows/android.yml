@@ -1,6 +1,6 @@
 name: Android APK
 
-# Builds the VibeDeck Rebel Edition console app for Android TV, tablets and phones.
+# Builds the IsmaVibe Rebel Edition console app for Android TV, tablets and phones.
 #  - Manual run (Actions → "Android APK" → Run workflow): test build, downloadable
 #    from the run's "Artifacts".
 #  - Pushing a tag like v0.2.0: signed release APK attached to the GitHub Release
@@ -76,15 +76,15 @@ jobs:
           mkdir -p dist
           VERSION="${GITHUB_REF_NAME}"
           if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk "dist/VibeDeck-Rebel-${VERSION}.apk"
+            cp android/app/build/outputs/apk/release/app-release.apk "dist/IsmaVibe-Rebel-${VERSION}.apk"
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/VibeDeck-Rebel-${VERSION}-debug.apk"
+            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/IsmaVibe-Rebel-${VERSION}-debug.apk"
           fi
           ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: VibeDeck-Rebel-apk
+          name: IsmaVibe-Rebel-apk
           path: dist/*.apk
 
       - name: Publish GitHub Release

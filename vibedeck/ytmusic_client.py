@@ -2,10 +2,10 @@
 
 There is no official YouTube Music API. This uses ytmusicapi, a community
 library that speaks to YouTube Music the way its web page does. No account
-is needed for what VibeDeck asks: the radio of a song (the list YouTube Music
+is needed for what IsmaVibe asks: the radio of a song (the list YouTube Music
 builds when you press play) and plain search.
 
-Tracks come back in the same shape VibeDeck used for TIDAL, so the vibe
+Tracks come back in the same shape IsmaVibe used for TIDAL, so the vibe
 scoring, BPM/key lookup, genres and lyrics work unchanged. The id of a track
 is its YouTube videoId.
 """

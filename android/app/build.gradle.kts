@@ -4,10 +4,10 @@ plugins {
     id("com.chaquo.python")
 }
 
-// VibeDeck Rebel Edition for Android TV, tablets and phones. Two ways to use it:
-//  - Console of a PC: finds the PC running VibeDeck + Pear Desktop on the home
+// IsmaVibe Rebel Edition for Android TV, tablets and phones. Two ways to use it:
+//  - Console of a PC: finds the PC running IsmaVibe + Pear Desktop on the home
 //    network and shows its console.
-//  - On this device: runs the VibeDeck server inside the app (Chaquopy) and drives
+//  - On this device: runs the IsmaVibe server inside the app (Chaquopy) and drives
 //    the YouTube Music app on the same phone or tablet (needs Premium).
 // The Python server lives at the repo root (../../vibedeck); copy it into the build.
 val syncVibedeck by tasks.registering(Sync::class) {
@@ -27,8 +27,8 @@ android {
         applicationId = "io.github.latchdrift.vibedeckrebel"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.7.0-beta.3"
+        versionCode = 17
+        versionName = "0.7.0"
         ndk {
             // 64-bit phones/tablets plus 32-bit ARM, which most Android TVs run
             // (Chaquopy ships 32-bit ARM only up to Python 3.11)

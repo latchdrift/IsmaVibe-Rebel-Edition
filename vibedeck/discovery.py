@@ -1,6 +1,6 @@
 """Lets the TV app find this PC on the home network without typing an IP.
 
-The app sends "VIBEDECK?" by UDP broadcast to port 47800; every VibeDeck
+The app sends "VIBEDECK?" by UDP broadcast to port 47800; every IsmaVibe
 server on the network answers "VIBEDECK <port> <name>". Nothing leaves the
 local network and nothing is answered to other messages.
 """
@@ -20,7 +20,7 @@ ASK = b"VIBEDECK?"
 def answer(msg: bytes, web_port: int, name: str) -> bytes | None:
     if msg.strip() != ASK:
         return None
-    safe = "".join(c for c in name if c.isprintable())[:40] or "VibeDeck"
+    safe = "".join(c for c in name if c.isprintable())[:40] or "IsmaVibe"
     return f"VIBEDECK {int(web_port)} {safe}".encode()
 
 

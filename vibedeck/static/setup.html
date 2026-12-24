@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b10">
 <link rel="icon" href="/static/icon.svg">
-<title>VibeDeck · Configuración</title>
+<title>IsmaVibe · Configuración</title>
 <style>
 :root{--bg:#0b0b10;--panel:rgba(22,22,30,.9);--line:rgba(255,255,255,.09);--txt:#f4f4f7;--mut:#9a9aab;--acc:#ff3d7f;--acc2:#7c5cff}
 *{box-sizing:border-box}
@@ -53,7 +53,7 @@ button{flex:1;padding:15px;border-radius:14px;border:0;font:inherit;font-weight:
 </head>
 <body>
 <div class="wrap">
-  <h1>Vibe<b>Deck</b> · Configuración</h1>
+  <h1>Isma<b>Vibe</b> · Configuración</h1>
   <p class="sub">Se guarda solo en este dispositivo.</p>
 
   <div class="card">
@@ -65,7 +65,7 @@ button{flex:1;padding:15px;border-radius:14px;border:0;font:inherit;font-weight:
 
   <div class="card">
     <h2>Efectos visuales en esta pantalla</h2>
-    <p>Completo: fondo con la carátula difuminada y todos los discos girando. Liviano: igual de bonito pero más simple, para TVs y equipos con poca potencia. En automático VibeDeck elige solo.</p>
+    <p>Completo: fondo con la carátula difuminada y todos los discos girando. Liviano: igual de bonito pero más simple, para TVs y equipos con poca potencia. En automático IsmaVibe elige solo.</p>
     <div class="fx" id="fx">
       <label><input type="radio" name="fx" value="auto"><span>Automático</span></label>
       <label><input type="radio" name="fx" value="full"><span>Completo</span></label>
@@ -78,21 +78,21 @@ button{flex:1;padding:15px;border-radius:14px;border:0;font:inherit;font-weight:
   <div id="real">
     <div class="card" id="playercard" hidden>
       <h2>¿Dónde suena la música?</h2>
-      <p>VibeDeck puede manejar la app de YouTube Music de este mismo celular o tablet, como un control remoto: suena por su parlante, audífonos o Bluetooth. O puede manejar Pear Desktop en un PC.</p>
+      <p>IsmaVibe puede manejar la app de YouTube Music de este mismo celular o tablet, como un control remoto: suena por su parlante, audífonos o Bluetooth. O puede manejar Pear Desktop en un PC.</p>
       <div class="fx" id="player">
         <label><input type="radio" name="player" value="android"><span>YouTube Music aquí</span></label>
         <label><input type="radio" name="player" value="pear"><span>Pear en un PC</span></label>
       </div>
-      <p id="playerhelp" hidden style="margin:12px 0 0">Necesitas la app de YouTube Music con una cuenta <b>Premium</b>: sin Premium, YouTube Music se pausa cuando no está en pantalla, y aquí la pantalla la ocupa VibeDeck. La primera vez Android te pedirá dar a VibeDeck el <b>acceso a notificaciones</b>: no lee tus notificaciones, es la única forma en que Android le deja ver y controlar lo que suena.</p>
-      <button class="sec" id="usepc" type="button" hidden style="width:100%;padding:11px;font-size:14px;margin-top:12px">Mejor ver la consola de un PC con VibeDeck</button>
+      <p id="playerhelp" hidden style="margin:12px 0 0">Necesitas la app de YouTube Music con una cuenta <b>Premium</b>: sin Premium, YouTube Music se pausa cuando no está en pantalla, y aquí la pantalla la ocupa IsmaVibe. La primera vez Android te pedirá dar a IsmaVibe el <b>acceso a notificaciones</b>: no lee tus notificaciones, es la única forma en que Android le deja ver y controlar lo que suena.</p>
+      <button class="sec" id="usepc" type="button" hidden style="width:100%;padding:11px;font-size:14px;margin-top:12px">Mejor ver la consola de un PC con IsmaVibe</button>
     </div>
     <div class="card" id="pearcard">
       <h2>Pear Desktop (YouTube Music)</h2>
-      <p>VibeDeck Rebel Edition maneja YouTube Music a través de <a href="https://github.com/pear-devs/pear-desktop" target="_blank" rel="noopener">Pear Desktop</a>, la app libre que la comunidad construyó porque YouTube Music no ofrece una API.</p>
+      <p>IsmaVibe Rebel Edition maneja YouTube Music a través de <a href="https://github.com/pear-devs/pear-desktop" target="_blank" rel="noopener">Pear Desktop</a>, la app libre que la comunidad construyó porque YouTube Music no ofrece una API.</p>
       <ol>
         <li>Instala Pear Desktop desde su <a href="https://github.com/pear-devs/pear-desktop/releases/latest" target="_blank" rel="noopener">página de descargas</a> (en Windows el instalador se llama <b>YouTube-Music-Web-Setup-….exe</b>) y entra con tu cuenta de YouTube Music.</li>
         <li>En Pear, abre <b>Plugins → API Server</b> y actívalo (si no ves el menú, presiona <b>Alt</b>).</li>
-        <li>La primera vez que VibeDeck se conecte, Pear te pregunta si lo permites: dale <b>Permitir</b>.</li>
+        <li>La primera vez que IsmaVibe se conecte, Pear te pregunta si lo permites: dale <b>Permitir</b>.</li>
       </ol>
       <div class="row">
         <div><label for="pear_host">Equipo con Pear</label><input type="text" id="pear_host" inputmode="decimal" placeholder="127.0.0.1"></div>
@@ -106,19 +106,19 @@ button{flex:1;padding:15px;border-radius:14px;border:0;font:inherit;font-weight:
       <p>Para que la vibra use el tempo y la tonalidad (rueda Camelot). El BPM llega de Deezer sin hacer nada; la tonalidad necesita una llave gratuita de <a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM.com</a>.</p>
       <ol>
         <li>Entra a <a href="https://getsongbpm.com/api" target="_blank" rel="noopener">getsongbpm.com/api</a> y pide tu llave con tu correo.</li>
-        <li>Como enlace de vuelta (backlink) puedes usar la página del proyecto: <b>github.com/latchdrift/VibeDeck-Rebel-Edition#credits</b>.</li>
+        <li>Como enlace de vuelta (backlink) puedes usar la página del proyecto: <b>github.com/latchdrift/IsmaVibe-Rebel-Edition#credits</b>.</li>
         <li>Activa la llave desde el correo y pégala aquí.</li>
       </ol>
       <label for="getsongbpm_api_key">API key de GetSongBPM</label><input type="password" id="getsongbpm_api_key" autocomplete="off" spellcheck="false">
       <h2 style="font-size:15px;margin-top:16px">Rango del BPM en pantalla</h2>
-      <p style="margin:0 0 10px">Las bases de datos a veces dan el doble o la mitad del tempo que se siente. Con un rango, VibeDeck muestra cada BPM dentro de él, como hacen muchos programas de DJ. Solo cambia el número en pantalla: la vibra y el Auto-DJ ya cuentan mitad y doble tiempo como compatibles. Viene activado en 78–156 porque YouTube Music no entrega el código ISRC de las canciones: VibeDeck las busca por nombre en Deezer y GetSongBPM, y así llegan más tempos al doble o a la mitad (una balada de bluegrass a 172 en vez de 86).</p>
+      <p style="margin:0 0 10px">Las bases de datos a veces dan el doble o la mitad del tempo que se siente. Con un rango, IsmaVibe muestra cada BPM dentro de él, como hacen muchos programas de DJ. Solo cambia el número en pantalla: la vibra y el Auto-DJ ya cuentan mitad y doble tiempo como compatibles. Viene activado en 78–156 porque YouTube Music no entrega el código ISRC de las canciones: IsmaVibe las busca por nombre en Deezer y GetSongBPM, y así llegan más tempos al doble o a la mitad (una balada de bluegrass a 172 en vez de 86).</p>
       <div class="fx" id="bpmr">
         <label><input type="radio" name="bpmr" value="off"><span>Como viene</span></label>
         <label><input type="radio" name="bpmr" value="78-156"><span>78–156</span></label>
         <label><input type="radio" name="bpmr" value="90-180"><span>90–180 (rápidos)</span></label>
       </div>
       <div class="toggle" style="margin-top:14px">
-        <div><h2 style="font-size:15px">Manual matching automático</h2><p style="margin:0">Cuando una canción no tiene BPM ni tonalidad, VibeDeck escucha su muestra de 30 s y los estima solo (salen con ~).</p></div>
+        <div><h2 style="font-size:15px">Manual matching automático</h2><p style="margin:0">Cuando una canción no tiene BPM ni tonalidad, IsmaVibe escucha su muestra de 30 s y los estima solo (salen con ~).</p></div>
         <label class="switch"><input type="checkbox" id="auto_match"><span class="slider"></span></label>
       </div>
       <p style="margin:10px 0 0;font-size:12px">Datos de BPM y tonalidad: <a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM.com</a> y Deezer.</p>
@@ -229,7 +229,7 @@ $("#save").onclick = async () => {
   try{
     const r = await (await fetch("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)})).json();
     if (r.ok === false) throw new Error(r.error || "error");
-    $("#msg").textContent = "¡Listo! Abriendo VibeDeck…";
+    $("#msg").textContent = "¡Listo! Abriendo IsmaVibe…";
     setTimeout(() => location.href = "/", 600);
   }catch(e){ $("#msg").textContent = "No se pudo guardar: " + e.message; }
 };

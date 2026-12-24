@@ -1,4 +1,4 @@
-/* VibeDeck - the DJ travels: colors and scenery for the country that's playing.
+/* IsmaVibe - the DJ travels: colors and scenery for the country that's playing.
    Every country gets its flag colors (the DJ's scarf and the bunting over the stage)
    and one of ten landscapes of our own design, picked by region.
    Pure drawing, no network: the scenes use the same tiny canvas as DJ mode. */

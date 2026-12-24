@@ -1,4 +1,4 @@
-/* VibeDeck - Modo DJ.
+/* IsmaVibe - Modo DJ.
    A pixel-art DJ fills the screen and plays the music for you, "I'm feeling
    lucky" style: you put on one song, the DJ follows its vibe (Auto-DJ
    "always" + "Mantener") until you leave. The DJ moves only to the beat of
@@ -129,7 +129,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
     E:["111","100","110","100","111"], D:["110","101","101","101","110"], C:["011","100","100","100","011"], K:["101","101","110","101","101"],
     L:["100","100","100","100","111"], A:["010","101","111","101","101"], T:["111","010","010","010","010"],
     H:["101","101","111","101","101"], R:["110","101","110","101","101"], F:["111","100","110","100","100"],
-    P:["110","101","110","100","100"]};
+    P:["110","101","110","100","100"], S:["011","100","010","001","110"], M:["10001","11011","10101","10001","10001"]};
   const textW = s => [...s].reduce((w, ch) => w + (FONT[ch] ? FONT[ch][0].length + 1 : 0), -1);
   function text(s, x, y, c){
     [...s].forEach(ch => { const g = FONT[ch] || []; g.forEach((row, r) => [...row].forEach((b, j) => { if (b === "1") P(x + j, y + r, 1, 1, c); })); x += (g[0] || "").length + 1; });
@@ -350,7 +350,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
         P(x, top - 7 - (fl > .6 ? 1 : 0), 2, 2, fl > .3 ? "#d8b25a" : "#b78a3c"); P(x + (fl > .5 ? 1 : 0), top - 8 - (fl > .6 ? 1 : 0), 1, 1, "#f1dc9a");
       });
     }
-    text("VIBEDECK", cx - (textW("VIBEDECK") >> 1), top + 8, live ? col.a1 : col.a1d);
+    text("ISMAVIBE", cx - (textW("ISMAVIBE") >> 1), top + 8, live ? col.a1 : col.a1d);
     for (let i = 0; i < 11; i++) P(cx - 30 + i * 6, floorY - 4, 4, 1, live && (i + beat) % 3 === 0 ? col.a3 : "#2b2834");
     const ring = [[-8, 0], [-6, -1], [0, -1], [6, -1], [8, 0], [6, 1], [0, 1], [-6, 1]];
     [-20, 20].forEach(dx => {
@@ -494,7 +494,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
     $("#djbk").hidden = !bk;
     if (bk) bits($("#djbk"), [[bk, 12, col.a3 || "#cfc4ff"]], small);
   }
-  // VibeDeck's logo in bits: the record icon in the theme's colors, and the name
+  // IsmaVibe's logo in bits: the record icon in the theme's colors, and the name
   function logo(){
     const k = Math.max(2, Math.round(SC * .3)), c = $("#djico"), key = col.a1 + col.a2 + k;
     if (c._key !== key){
@@ -515,7 +515,7 @@ html.djon .app,html.djon #bg,html.djon #tint{visibility:hidden}
     }
     c.style.width = c.style.height = 24 * k + "px";
     const ed = document.querySelector(".logo .ed"), t = Math.max(2, Math.round(SC * .25));
-    bits($("#djword"), [["Vibe", 13, "#fff"], ["Deck", 13, col.a1]], t);
+    bits($("#djword"), [["Isma", 13, "#fff"], ["Vibe", 13, col.a1]], t);
     $("#djby").hidden = innerWidth < 640;                              // phones: icon and name only, so it doesn't hit the clock
     bits($("#djby"), [[(ed ? ed.textContent + " · " : "") + "by latchdrift", 11, "rgb(170,168,182)"]], t);
   }

@@ -1,4 +1,4 @@
-/* VibeDeck · Estilos (cómo se acomodan los discos)
+/* IsmaVibe · Estilos (cómo se acomodan los discos)
    ---------------------------------------------------------------
    orbit  Original: el tocadiscos al centro y los discos alrededor
           (más cerca = mejor vibra). It is the page's own geom().

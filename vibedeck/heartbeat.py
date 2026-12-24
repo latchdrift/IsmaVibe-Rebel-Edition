@@ -1,7 +1,7 @@
 """Active-user count: one tiny signal every 24 hours.
 
 What goes out, and nothing else:
-  - a random number made the first time VibeDeck runs (it says nothing
+  - a random number made the first time IsmaVibe runs (it says nothing
     about you, your PC or your music; it only makes each install count once)
   - the edition and the version
 

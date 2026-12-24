@@ -6,7 +6,7 @@ local network (port 26538 by default) and lets other apps read the song,
 control playback and edit the queue. YouTube Music itself offers no such
 API; Pear is the door the community built.
 
-The first time VibeDeck connects, Pear shows a window asking to allow it.
+The first time IsmaVibe connects, Pear shows a window asking to allow it.
 The token it gives back is kept in vibedeck-pear.json (next to config.json).
 
 The bridge answers with the same shape the Sonos bridge used, so the server,
@@ -84,7 +84,7 @@ class PearBridge:
         self.port = int(port or 26538)
         self.base = f"http://{self.host}:{self.port}"
         self.http = session or requests.Session()
-        self.client_id = client_id or f"VibeDeck-Rebel-{socket.gethostname()}"[:64]
+        self.client_id = client_id or f"IsmaVibe-Rebel-{socket.gethostname()}"[:64]
         self.token_file = Path(token_file) if token_file else None
         self.room = "YouTube Music"
         self._token = self._load_token()
@@ -94,7 +94,7 @@ class PearBridge:
         self._auth_error = ""
         self._q_cache: tuple[float, list[dict], int] | None = None
         # Pear's API only refreshes the time and volume on some page events,
-        # so VibeDeck keeps its own clock and remembers the volume it set.
+        # so IsmaVibe keeps its own clock and remembers the volume it set.
         self._clock = {"vid": None, "pos": 0.0, "at": 0.0, "reported": None, "playing": False}
         self._quiet_since = None  # when Pear's sound went silent while its API still says "playing"
         self._vol = {"reported": None, "mine": None}
@@ -152,7 +152,7 @@ class PearBridge:
         tok = r.json().get("accessToken", "")
         self._save_token(tok)          # on disk first, then in use
         self._token = tok
-        log.info("Pear Desktop authorized VibeDeck")
+        log.info("Pear Desktop authorized IsmaVibe")
         return self._token
 
     def _req(self, method: str, path: str, body: dict | None = None, retry: bool = True):

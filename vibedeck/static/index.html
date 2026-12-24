@@ -6,14 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b10">
 <meta name="mobile-web-app-capable" content="yes">
-<!-- iPhone / iPad: "Agregar a inicio" in Safari opens VibeDeck like an app, with its own icon -->
+<!-- iPhone / iPad: "Agregar a inicio" in Safari opens IsmaVibe like an app, with its own icon -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="VibeDeck">
+<meta name="apple-mobile-web-app-title" content="IsmaVibe">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg">
-<title>VibeDeck Rebel Edition</title>
+<title>IsmaVibe Rebel Edition</title>
 <link rel="stylesheet" href="/static/vd-estilos-colores.css">
 <style>
 :root{
@@ -116,7 +116,7 @@ select{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 /* bottom */
 .qbar{flex:none;display:flex;align-items:center;gap:10px;margin-top:6px;min-height:46px;overflow:hidden}
 #ctry{flex:none;max-width:190px;height:38px;border-radius:12px;padding:0 8px;font-size:14px}
-/* explore a country: a glowing, blinking notice while VibeDeck gathers that country's music */
+/* explore a country: a glowing, blinking notice while IsmaVibe gathers that country's music */
 #explore{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;
   max-width:min(92%,620px);padding:10px 18px 12px 14px;border-radius:18px;background:rgba(12,12,18,.86);
   border:2px solid rgb(var(--a1) / .85);box-shadow:0 0 22px rgb(var(--a1) / .45),inset 0 0 18px rgb(var(--a2) / .25);
@@ -182,7 +182,7 @@ html.lite #explore,html.lite #explore .eglobe{animation-duration:2.4s,6s}
 #artcard .mem.past span{opacity:.7}
 #artcard .bio{font-size:14.5px;line-height:1.5;margin:0}
 #artcard .src{font-size:11.5px;color:var(--mut);line-height:1.45;flex:1;min-width:0}
-/* VibeDeck's own mark in the corner: the card never forgets whose it is */
+/* IsmaVibe's own mark in the corner: the card never forgets whose it is */
 #artcard .acfoot{display:flex;align-items:flex-end;gap:16px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 #artcard .acbrand{flex:none;display:flex;align-items:center;gap:9px;margin-left:auto;opacity:.95}
 #artcard .acbrand img{width:30px;height:30px;animation:acspin 6s linear infinite}
@@ -493,7 +493,7 @@ html.djon #djbtn,html.djon #djbtn::after{animation:none}
 <div id="tint"></div>
 <div class="app" id="app">
   <header>
-    <div class="logo"><span>Vibe<b>Deck</b></span><small class="ed">Rebel Edition for YM</small><small>by latchdrift</small></div>
+    <div class="logo"><span>Isma<b>Vibe</b></span><small class="ed">Rebel Edition for YM</small><small>by latchdrift</small></div>
     <span class="dot" id="dot"></span>
     <select id="room" aria-label="Zona"></select>
     <div class="sp"></div>
@@ -554,7 +554,7 @@ html.djon #djbtn,html.djon #djbtn::after{animation:none}
       <button data-f="up">Subir ⇧</button>
       <button data-f="down">Bajar ⇩</button>
     </div>
-    <select id="ctry" class="vibe" title="Elige un país: VibeDeck busca su música y pone primero la que más se parece a lo que suena" aria-label="País"><option value="">🌎 Todos</option></select>
+    <select id="ctry" class="vibe" title="Elige un país: IsmaVibe busca su música y pone primero la que más se parece a lo que suena" aria-label="País"><option value="">🌎 Todos</option></select>
     <div id="qbtn" role="button" tabindex="0" title="Ver la cola completa"><h3>En cola</h3><span id="qcount" hidden></span></div><span id="adjlast"></span>
     <div class="qrow" id="queue"></div>
   </div>
@@ -584,7 +584,7 @@ html.djon #djbtn,html.djon #djbtn::after{animation:none}
 
 <div id="artcard" role="dialog" aria-label="Información del artista"><div class="ac" id="acbody"></div></div>
 <div id="guide" role="dialog" aria-label="Guía rápida"><div class="gp">
-  <h2>Guía rápida de Vibe<b>Deck</b></h2>
+  <h2>Guía rápida de Isma<b>Vibe</b></h2>
   <p class="gs">Qué significa cada cosa. La vuelves a ver cuando quieras con el botón <b>?</b> de arriba.</p>
 
   <h4>Los discos que giran alrededor</h4>
@@ -612,7 +612,7 @@ html.djon #djbtn,html.djon #djbtn::after{animation:none}
     <div class="gi"><div class="sym"><span class="genre" style="margin:0"><b>Rock</b></span></div>
       <p><b>Género</b> (Deezer) y hasta dos <b>subgéneros</b> (MusicBrainz). Si la canción no tiene los suyos, se usan los del artista.</p></div>
     <div class="gi"><div class="sym"><span class="chip est">~113</span></div>
-      <p><b>Valor con ~</b>: estimado por VibeDeck escuchando la muestra de 30 s, porque ninguna base de datos lo tenía.</p></div>
+      <p><b>Valor con ~</b>: estimado por IsmaVibe escuchando la muestra de 30 s, porque ninguna base de datos lo tenía.</p></div>
     <div class="gi"><div class="sym"><span class="chip nd">unmatched</span></div>
       <p><b>Unmatched</b>: ni Deezer ni GetSongBPM conocen la canción. El <b>manual matching</b> la escucha y estima los datos solo.</p></div>
   </div>
@@ -649,7 +649,7 @@ html.djon #djbtn,html.djon #djbtn::after{animation:none}
       <p><b>Configuración</b> (zona, llaves, efectos visuales) y <b>pantalla completa</b>.</p></div>
   </div>
 
-  <div class="gbtns"><small>VibeDeck Rebel Edition by latchdrift</small><button class="gok" id="gok">¡Entendido!</button></div>
+  <div class="gbtns"><small>IsmaVibe Rebel Edition by latchdrift</small><button class="gok" id="gok">¡Entendido!</button></div>
 </div></div>
 
 <div id="qpanel"><div class="qp">
@@ -1056,7 +1056,7 @@ function renderCur(){
   if (m.available && m.auto){
     // automatic: no button to press, the chip just shows it's listening / estimated
     if (unmatched || c.est){
-      const tip = "Sin BPM ni tonalidad en Deezer ni GetSongBPM: VibeDeck escucha la muestra de 30 s y los estima solo (los valores salen con ~).";
+      const tip = "Sin BPM ni tonalidad en Deezer ni GetSongBPM: IsmaVibe escucha la muestra de 30 s y los estima solo (los valores salen con ~).";
       h += `<span class="mm on${m.busy && unmatched ? " busy" : ""} auto" title="${tip}">manual matching</span>`;
       h += `<span class="mmnote">(unmatched - manual matching)</span>`;
     }
@@ -1074,7 +1074,7 @@ function renderCur(){
     try { const r = await api("/api/match", {on: !m.on}); if (S) S.match = r; renderCur(); } catch(e){ toast(e.message); }
   };
 }
-// ---- explore a country: the notice while VibeDeck gathers its music, then a toast when it's ready
+// ---- explore a country: the notice while IsmaVibe gathers its music, then a toast when it's ready
 let exShown = "", exPhase = "";
 function renderExplore(){
   const ex = (S && S.explore) || {}, box = $("#explore"), EN = window.VDLANG === "en";
@@ -1113,16 +1113,16 @@ function renderAndroid(){
   const EN = window.VDLANG === "en", AP = a.app_name || "YouTube Music";
   let t = "", sub = "", btn = "", act = "", small = false;
   if (!a.access){
-    t = EN ? `Let VibeDeck see what ${AP} is playing` : `Dale permiso a VibeDeck para ver lo que suena en ${AP}`;
-    sub = EN ? "Android → Notification access → VibeDeck. It reads no notifications, it's only how Android shares the player."
-             : "Android → Acceso a notificaciones → VibeDeck. No lee tus notificaciones: es la forma en que Android comparte el reproductor.";
+    t = EN ? `Let IsmaVibe see what ${AP} is playing` : `Dale permiso a IsmaVibe para ver lo que suena en ${AP}`;
+    sub = EN ? "Android → Notification access → IsmaVibe. It reads no notifications, it's only how Android shares the player."
+             : "Android → Acceso a notificaciones → IsmaVibe. No lee tus notificaciones: es la forma en que Android comparte el reproductor.";
     btn = EN ? "Allow" : "Dar permiso"; act = "access";
   } else if (!a.tidal && !S.title){
     t = EN ? `Install ${AP} on this device` : `Instala ${AP} en este dispositivo`;
-    sub = EN ? `VibeDeck plays through the ${AP} app, signed in with your account.` : `VibeDeck suena a través de la app de ${AP}, con tu cuenta.`;
+    sub = EN ? `IsmaVibe plays through the ${AP} app, signed in with your account.` : `IsmaVibe suena a través de la app de ${AP}, con tu cuenta.`;
   } else if (!S.title){
     t = EN ? `Open ${AP} and play any song` : `Abre ${AP} y pon cualquier canción`;
-    sub = EN ? "VibeDeck picks it up from there, Auto-DJ included." : "VibeDeck sigue desde ahí, Auto-DJ incluido.";
+    sub = EN ? "IsmaVibe picks it up from there, Auto-DJ included." : "IsmaVibe sigue desde ahí, Auto-DJ incluido.";
     btn = EN ? `Open ${AP}` : `Abrir ${AP}`; act = "tidal";
   } else if (a.error){
     t = a.error; btn = EN ? `Open ${AP}` : `Abrir ${AP}`; act = "tidal"; small = true;
@@ -1239,7 +1239,7 @@ function setOnline(ok, err){
   else if (err && /Allow|permission/i.test(err.message || "")) msg = "Dale «Permitir» en la ventana de Pear Desktop";
   else if (err && /denied/i.test(err.message || "")) msg = "Pear no dio permiso · se volverá a pedir";
   else if (err && err.server) msg = "Reconectando con Pear Desktop…";
-  else msg = "Reconectando con VibeDeck…";
+  else msg = "Reconectando con IsmaVibe…";
   $("#conntxt").textContent = msg;
   $("#conndetail").textContent = err ? err.message : "";
   $("#conn").classList.add("on");
@@ -1590,7 +1590,7 @@ function openArtist(){
     box.querySelector(".acx").focus({preventScroll: true});
   }).catch(() => { if (me === artReq) box.querySelector(".load").textContent = "No se pudo consultar ahora. Intenta en un momento."; });
 }
-// VibeDeck's logo (the same as the header's, so each edition shows its own) for the card's corner
+// IsmaVibe's logo (the same as the header's, so each edition shows its own) for the card's corner
 function brandHtml(){
   return `<div class="acbrand"><img src="/static/icon.svg" alt=""><div class="logo">${$(".logo").innerHTML}</div></div>`;
 }
@@ -1766,7 +1766,7 @@ let lock = null;
 async function wake(){ try { if ("wakeLock" in navigator && !lock) { lock = await navigator.wakeLock.request("screen"); lock.onrelease = () => lock = null; } } catch(e){} }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { wake(); poll(); } });
 
-// first run: send people to the setup page until VibeDeck is configured
+// first run: send people to the setup page until IsmaVibe is configured
 fetch("/api/config").then(r => r.json()).then(c => {
   if (c && c.configured === false) location.href = "/setup";
   if (c && c.bpm_range) BPM_RANGE = c.bpm_range;

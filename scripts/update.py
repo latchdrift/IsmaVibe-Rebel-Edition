@@ -1,11 +1,11 @@
-"""Keeps VibeDeck up to date on the PC.
+"""Keeps IsmaVibe up to date on the PC.
 
-start-windows.bat runs this before starting VibeDeck. It asks GitHub for the
+start-windows.bat runs this before starting IsmaVibe. It asks GitHub for the
 latest release of this project; if it is newer than the copy on this PC, it
 downloads it and replaces the program files. It never touches your own files:
 config.json (your keys), the Pear permission, the caches or anything that
 isn't part of the release. Without internet, or if anything goes wrong,
-VibeDeck simply starts with the version it has.
+IsmaVibe simply starts with the version it has.
 
 Turn it off with  "auto_update": false  in config.json.
 Only the Python standard library is used, so it works before any install.
@@ -24,8 +24,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "latchdrift/VibeDeck-Rebel-Edition"
-UA = "VibeDeck-updater"
+REPO = "latchdrift/IsmaVibe-Rebel-Edition"
+UA = "IsmaVibe-updater"
 
 # never replaced, even if a release ever carried them
 KEEP = {"config.json", "vibedeck-id.json", "vibedeck-explore.json", "vibedeck-favorites.json", "vibedeck-pear.json", "vibedeck-features.json", "vibedeck-features.tmp",
@@ -74,7 +74,7 @@ def apply_zip(data: bytes, root: Path = ROOT, expect: str = "") -> int:
         top = names[0].split("/", 1)[0] + "/"               # GitHub wraps everything in one folder
         init = top + "vibedeck/__init__.py"
         if init not in names:
-            raise ValueError("this doesn't look like VibeDeck")
+            raise ValueError("this doesn't look like IsmaVibe")
         if expect and version_tuple(local_version_from(z.read(init).decode("utf-8"))) != version_tuple(expect):
             raise ValueError("the release and its files don't match")
         with tempfile.TemporaryDirectory() as tmp:
@@ -109,7 +109,7 @@ def main() -> int:
         if not found or version_tuple(found[0]) <= version_tuple(mine):
             return 0
         tag, url = found
-        print(f"  Updating VibeDeck {mine} -> {tag.lstrip('v')} ...")
+        print(f"  Updating IsmaVibe {mine} -> {tag.lstrip('v')} ...")
         n = apply_zip(_get(url, 60), expect=tag)
         print(f"  Updated ({n} files). Your settings were kept.\n")
     except Exception as e:  # noqa: BLE001  no internet, GitHub busy...: start as is
