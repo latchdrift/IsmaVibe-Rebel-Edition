@@ -73,6 +73,7 @@ class YTMusicClient:
 
     def __init__(self, language: str = "es", ytmusic=None):
         self._yt = ytmusic
+        self._injected = ytmusic is not None     # tests pass a fake client
         self.language = language
         self._lock = threading.Lock()
         self._tracks: dict[str, dict] = {}
@@ -88,6 +89,26 @@ class YTMusicClient:
             from ytmusicapi import YTMusic
             self._yt = YTMusic(language=self.language)
         return self._yt
+
+    @property
+    def search_yt(self):
+        """Search runs in English: ytmusicapi finds the "Songs" section of the results
+        by its name, and in other languages ("Canciones") the songs filter comes back
+        empty. The language only changes labels, never which songs exist."""
+        if self.language.split("-")[0] == "en" or self._injected:
+            return self.yt
+        if getattr(self, "_yt_en", None) is None:
+            from ytmusicapi import YTMusic
+            self._yt_en = YTMusic(language="en")
+        return self._yt_en
+
+    def _search(self, query: str, limit: int) -> list[dict]:
+        res = self.search_yt.search(query, filter="songs", limit=limit) or []
+        if not res:
+            # last resort: the unfiltered results, songs and videos only
+            res = [r for r in (self.search_yt.search(query, limit=limit) or [])
+                   if r.get("resultType") in ("song", "video")]
+        return res
 
     def _remember(self, tracks: list[dict]):
         with self._lock:
@@ -136,13 +157,13 @@ class YTMusicClient:
 
     def search_tracks(self, query: str, limit: int = 10) -> list[dict]:
         """Several songs for a free query (an artist name, for the country explorer)."""
-        res = self.yt.search(query, filter="songs", limit=limit) or []
+        res = self._search(query, limit)
         tracks = [t for t in (to_track(x) for x in res) if t][:limit]
         self._remember(tracks)
         return tracks
 
     def search_track(self, artist: str, title: str) -> dict | None:
-        res = self.yt.search(f"{artist} {title}", filter="songs", limit=5) or []
+        res = self._search(f"{artist} {title}", 5)
         tracks = [t for t in (to_track(x) for x in res) if t]
         self._remember(tracks)
         return tracks[0] if tracks else None
