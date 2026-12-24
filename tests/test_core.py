@@ -1464,3 +1464,34 @@ def test_android_lookup_reports_what_it_got():
             break
         time.sleep(0.05)
     assert "got: Other - Unrelated" in b.last_lookup
+
+
+def test_estimates_that_learn_nothing_do_not_refresh_forever():
+    """A song no one can estimate (no analyzer on the phone, no preview) must not
+    make the suggestions rebuild and redraw every couple of seconds."""
+    from vibedeck.server import Engine, LastFm
+
+    class Bridge:
+        def queue_ids(self): return set()
+
+    class Tidal:
+        enabled = True
+        def get_track(self, tid): return {"title": "T", "artist": "A", "isrc": "X"}
+        def similar(self, tid, limit=20): return []
+
+    class Feats:
+        can_estimate = True
+        calls = 0
+        def enrich(self, tracks): pass
+        def has_estimate(self, t): return False      # never stores anything
+        def estimate(self, t): Feats.calls += 1
+
+    e = Engine(Bridge(), Tidal(), LastFm(""), 8)
+    e.features = Feats()
+    e.auto_match = True
+    st = {"tidal_id": "1", "title": "T", "artist": "A", "next": []}
+    rev = e.match_rev
+    for _ in range(5):
+        e.suggestions(st, refresh=True)
+        time.sleep(0.05)
+    assert Feats.calls == 1 and e.match_rev == rev

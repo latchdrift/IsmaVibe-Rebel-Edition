@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed: the suggestions kept refreshing every couple of seconds** when the playing song has no BPM in the databases and nothing can estimate it (the phone app, or a song with no preview). IsmaVibe tried to listen to it again on every rebuild, and every try redrew the records. Now each song is tried at most once every 10 minutes, and the records only redraw when something new was learned. Performance: better, fewer lookups and redraws.
 - **Fixed: searching YouTube Music when the deck is in Spanish.** ytmusicapi finds the songs in the search results by the section's name, and in Spanish ("Canciones") the songs filter came back empty. Search now always runs in English (only labels change), with the unfiltered results as a fallback. This brings back suggestions for YouTube Music on the phone, and also fixes *Explore a country* in the Rebel edition. Checked with real searches: Michael Jackson, Lorna Shore, Avatar, Charanjit Singh.
 - **YouTube Music on the phone: suggestions for songs the app doesn't identify.** YouTube Music doesn't share the song's id, so IsmaVibe looks it up in the catalog. The lookup now reads the top 5 results and accepts the same title even when the artists are written differently (featured artists, "(Official)", capitals), so the radio and the suggestions show up.
 - `/api/diag` runs a live catalog search for the playing song and shows what came back; `/api/diag?search=...` tries any search.

@@ -10,6 +10,7 @@ import mimetypes
 import os
 import queue
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -211,24 +212,43 @@ class Engine:
     def _schedule_estimates(self, built: dict):
         """Listen to previews of the current song first, then unmatched picks."""
         f = getattr(self, "features", None)
-        if not f:
-            return
+        if not f or not getattr(f, "can_estimate", True):
+            return          # nothing here can listen to previews (e.g. the phone app without an analyzer)
+        now = time.time()
+        tried = self.__dict__.setdefault("_est_tried", {})
+
+        def fresh(t):
+            # each song is listened to at most once every 10 minutes, even when it
+            # gives nothing (no preview, a network hiccup): otherwise the rebuild that
+            # follows would schedule it again and the suggestions would refresh forever
+            k = f"{t.get('artist', '')}|{t.get('title', '')}".lower()
+            if now - tried.get(k, 0) < 600:
+                return False
+            tried[k] = now
+            return True
         cur = built.get("current") or {}
-        todo = [cur] if (self._unmatched(cur) and not f.has_estimate(cur)) else []
-        todo += [i for i in built.get("items") or [] if self._unmatched(i) and not f.has_estimate(i)]
+        todo = [cur] if (self._unmatched(cur) and not f.has_estimate(cur) and fresh(cur)) else []
+        todo += [i for i in built.get("items") or [] if self._unmatched(i) and not f.has_estimate(i) and fresh(i)]
+        if len(tried) > 2000:
+            for k in sorted(tried, key=tried.get)[:1000]:
+                tried.pop(k, None)
         if not todo:
             return
         key = built.get("_key")
 
         def run(tracks):
+            got = False
             try:
                 for t in tracks:
                     f.estimate(t)
+                    got = got or f.has_estimate(t)   # stored (even "nothing found"): worth one rebuild
             finally:
                 with self._lock:
                     self._match_busy -= 1
-                    self._cache.pop(key, None)   # rebuild with the estimates
-                self.match_rev += 1
+                    if got:
+                        self._cache.pop(key, None)   # rebuild with the estimates
+                if got:
+                    self.match_rev += 1               # only redraw when something new was learned
 
         with self._lock:
             self._match_busy += 1
