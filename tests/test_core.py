@@ -1442,3 +1442,25 @@ def test_android_open_buttons_call_the_app():
     b = _bridge(mb)
     b.open_app(); b.open_access()
     assert calls == ["app", "access"]
+
+
+def test_android_pick_is_lenient_but_safe():
+    from vibedeck.android_bridge import pick
+    cands = [{"id": "AAAAAAAAAA1", "title": "Pain Remains III: In a Sea of Fire", "artist": "Lorna Shore, Someone"},
+             {"id": "AAAAAAAAAA2", "title": "Other", "artist": "Lorna Shore"}]
+    assert pick(cands, "Lorna Shore", "Pain Remains III: In a Sea of Fire")["id"] == "AAAAAAAAAA1"
+    assert pick([{"id": "AAAAAAAAAA3", "title": "Pain Remains III: In a Sea of Fire", "artist": "LORNA SHORE (Official)"}],
+                "Lorna Shore", "Pain Remains III: In a Sea of Fire")["id"] == "AAAAAAAAAA3"
+    assert pick([{"id": "AAAAAAAAAA4", "title": "Totally Different", "artist": "Nobody"}], "Lorna Shore", "Pain") is None
+
+
+def test_android_lookup_reports_what_it_got():
+    mb = FakeMB()
+    mb.s.update(title="Song X", artist="Band Y")
+    b = _bridge(mb, resolver=lambda a, t: [{"id": "AAAAAAAAAA5", "title": "Unrelated", "artist": "Other"}])
+    b.state()
+    for _ in range(40):
+        if b.last_lookup:
+            break
+        time.sleep(0.05)
+    assert "got: Other - Unrelated" in b.last_lookup

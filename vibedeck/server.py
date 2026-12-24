@@ -128,7 +128,7 @@ class Engine:
                 # inside the Android app: drive the YouTube Music app on this phone/tablet
                 from .android_bridge import AndroidBridge, YTMUSIC
                 self.bridge = AndroidBridge(
-                    resolver=lambda artist, title: self.tidal.search_track(artist, title),
+                    resolver=lambda artist, title: self.tidal.search_tracks(f"{artist} {title}".strip(), 5),
                     method=cfg.get("android_method", ""),
                     on_method=lambda m: remember(self, "android_method", m),
                     picker=self._best_pick, app=YTMUSIC)
@@ -297,7 +297,9 @@ class Engine:
         if not tid and st.get("title") and hasattr(self.bridge, "open_access") and self.tidal.enabled:
             # on the phone the app may not share the song's id: find it in the catalog
             try:
-                hit = self.tidal.search_track(st.get("artist", ""), st.get("title", ""))
+                from .android_bridge import pick
+                hit = pick(self.tidal.search_tracks(f"{st.get('artist', '')} {st.get('title', '')}".strip(), 5),
+                           st.get("artist", ""), st.get("title", ""))
                 if hit and hit.get("id"):
                     tid = hit["id"]
                     st = dict(st, tidal_id=tid)
@@ -619,7 +621,7 @@ def make_handler(engine: Engine):
                 if u.path == "/api/diag":
                     if not hasattr(engine.bridge, "diag"):
                         return self._json({"error": "only for TIDAL on this device"}, 404)
-                    return self._json(engine.bridge.diag())
+                    return self._json(engine.bridge.diag(search=(q.get("search") or [""])[0]))
                 if u.path == "/api/localart":
                     data = engine.bridge.local_art() if hasattr(engine.bridge, "local_art") else b""
                     if not data:

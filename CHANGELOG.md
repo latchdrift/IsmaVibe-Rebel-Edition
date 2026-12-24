@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **YouTube Music on the phone: suggestions for songs the app doesn't identify.** YouTube Music doesn't share the song's id, so IsmaVibe looks it up in the catalog. The lookup now reads the top 5 results and accepts the same title even when the artists are written differently (featured artists, "(Official)", capitals), so the radio and the suggestions show up.
+- `/api/diag` runs a live catalog search for the playing song and shows what came back; `/api/diag?search=...` tries any search.
 - **About.** The quick guide (❓) ends with an *About* section: technical thanks to every piece IsmaVibe stands on, grouped and folded (Pear Desktop, ytmusicapi and Android's media sessions; the data that gives each song meaning; what makes it run on any screen, including Windows' per-process audio capture; and the people who gave it a soul), followed by why it was built, signed by Isma. Same text in the README, in English and Spanish. Performance: none, it's text shown only when the guide is open.
 
 ## 0.7.0

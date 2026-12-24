@@ -53,6 +53,23 @@ def _mb(app: dict):
     return jclass(app["jclass"])
 
 
+def pick(cands: list[dict], artist: str, title: str) -> dict | None:
+    """Best catalog result for what the app is playing: same title and artist first,
+    then same title (featured artists are written differently by each app), then
+    the same artist with a title that starts the same way."""
+    for c in cands:
+        if same_title(title, c.get("title", "")) and same_artist(artist, c.get("artist", "")):
+            return c
+    for c in cands:
+        if same_title(title, c.get("title", "")):
+            return c
+    a = norm(title)[:12]
+    for c in cands:
+        if a and same_artist(artist, c.get("artist", "")) and norm(c.get("title", "")).startswith(a):
+            return c
+    return None
+
+
 class AndroidBridge:
 
     def __init__(self, resolver=None, method: str = "", on_method=None, mb=None,
@@ -115,22 +132,26 @@ class AndroidBridge:
             self._resolving.add(k)
 
         def run():
-            hit = None
+            hit, seen = None, []
             tries = [(artist, title)]
             if " - " in title:      # some uploads come as "Artist - Title" with another name as artist
                 a2, t2 = title.split(" - ", 1)
                 tries.append((a2.strip(), t2.strip()))
             for a, t_ in tries:
                 try:
-                    t = self.resolver(a, t_)
-                    if t and t.get("id") and same_title(t_, t.get("title", "")) and same_artist(a, t.get("artist", "")):
-                        hit = t
-                        break
+                    found = self.resolver(a, t_)
                 except Exception as e:  # noqa: BLE001
-                    self.last_lookup = f"{a} - {t_}: {e}"
+                    self.last_lookup = f"{a} - {t_}: {type(e).__name__}: {e}"
                     log.debug("catalog lookup failed for %s - %s: %s", a, t_, e)
-            if hit is None:
-                self.last_lookup = self.last_lookup or f"no match for {artist} - {title}"
+                    continue
+                cands = [f for f in (found if isinstance(found, list) else [found]) if f and f.get("id")]
+                seen += [f"{c.get('artist', '')} - {c.get('title', '')}" for c in cands[:3]]
+                hit = pick(cands, a, t_)
+                if hit:
+                    break
+            if hit is None and not self.last_lookup.startswith(f"{artist} - {title}:"):
+                self.last_lookup = (f"no match for {artist} - {title}"
+                                    + (f" (got: {'; '.join(seen)})" if seen else " (no results)"))
             with self._lock:
                 self._ids[k] = hit
                 self._resolving.discard(k)
@@ -402,11 +423,22 @@ class AndroidBridge:
                               "song": (item or {}).get("title", ""), "at": time.strftime("%H:%M:%S")})
         self.attempts = self.attempts[-20:]
 
-    def diag(self) -> dict:
+    def diag(self, search: str = "") -> dict:
         try:
             d = json.loads(str(self.mb.diag()))
         except Exception as e:  # noqa: BLE001
             d = {"error": str(e)}
+        r0 = self.raw()
+        a0, t0 = ("", search) if search else (r0.get("artist", ""), r0.get("title", ""))
+        if (a0 or t0) and self.resolver:
+            # a live catalog search, to see what the phone gets back
+            try:
+                found = self.resolver(a0, t0)
+                found = found if isinstance(found, list) else [found]
+                d["catalog_test"] = {"query": f"{a0} {t0}".strip(),
+                                     "results": [f"{f.get('artist')} - {f.get('title')} [{f.get('id')}]" for f in found if f][:5]}
+            except Exception as e:  # noqa: BLE001
+                d["catalog_test"] = {"query": f"{a0} {t0}".strip(), "error": f"{type(e).__name__}: {e}"}
         r = self.raw()
         d["now"] = {"title": r.get("title"), "artist": r.get("artist"), "media_id": r.get("media_id")}
         return dict(d, method=self.method, media_id_format=self.mid_tpl, last_lookup=self.last_lookup,
