@@ -100,6 +100,13 @@ class Engine:
         self._match_pool = ThreadPoolExecutor(max_workers=2)
         self._last_built = {}
 
+    def _best_pick(self, st: dict):
+        """What the Auto-DJ would choose now (⏭ on the phone with an empty queue)."""
+        if self.autodj:
+            return self.autodj._pick(st)
+        items = (self.suggestions(st) or {}).get("items") or []
+        return items[0] if items else None
+
     def apply_config(self, cfg: dict, force_demo: bool = False):
         """(Re)build the Pear bridge and YouTube Music catalog from a config dict.
         Used at start-up and whenever the setup page saves new values."""
@@ -112,12 +119,24 @@ class Engine:
             self.bridge, self.tidal = DemoBridge(), DemoTidal()
             self.demo = True
         else:
-            from .pear_bridge import PearBridge
             from .ytmusic_client import YTMusicClient
-            base0 = Path(self.cfg_path).parent if getattr(self, "cfg_path", None) else Path.home()
-            self.bridge = PearBridge(cfg.get("pear_host", "127.0.0.1"), int(cfg.get("pear_port", 26538) or 26538),
-                                     token_file=base0 / "vibedeck-pear.json")
+            old = self.bridge
+            if old is not None and hasattr(old, "close"):
+                old.close()
             self.tidal = YTMusicClient(cfg.get("language", "es"))   # the catalog (name kept from VibeDeck)
+            if on_android() and cfg.get("player", "android") == "android":
+                # inside the Android app: drive the YouTube Music app on this phone/tablet
+                from .android_bridge import AndroidBridge, YTMUSIC
+                self.bridge = AndroidBridge(
+                    resolver=lambda artist, title: self.tidal.search_track(artist, title),
+                    method=cfg.get("android_method", ""),
+                    on_method=lambda m: remember(self, "android_method", m),
+                    picker=self._best_pick, app=YTMUSIC)
+            else:
+                from .pear_bridge import PearBridge
+                base0 = Path(self.cfg_path).parent if getattr(self, "cfg_path", None) else Path.home()
+                self.bridge = PearBridge(cfg.get("pear_host", "127.0.0.1"), int(cfg.get("pear_port", 26538) or 26538),
+                                         token_file=base0 / "vibedeck-pear.json")
             self.demo = False
         self.lastfm = LastFm(cfg.get("lastfm_api_key", ""))
         base = Path(self.cfg_path).parent if getattr(self, "cfg_path", None) else Path.home()
@@ -587,6 +606,21 @@ def make_handler(engine: Engine):
                     q = engine.bridge.queue_list()
                     q["items"] = [dict(i, art=proxy_art(i.get("art", ""))) for i in q["items"]]
                     return self._json(q)
+                if u.path == "/api/diag":
+                    if not hasattr(engine.bridge, "diag"):
+                        return self._json({"error": "only for TIDAL on this device"}, 404)
+                    return self._json(engine.bridge.diag())
+                if u.path == "/api/localart":
+                    data = engine.bridge.local_art() if hasattr(engine.bridge, "local_art") else b""
+                    if not data:
+                        return self._json({"error": "no art"}, 404)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Cache-Control", "max-age=3600")
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    return
                 if u.path == "/api/rooms":
                     return self._json({"rooms": engine.bridge.rooms(),
                                        "current": engine.bridge.room})
@@ -621,8 +655,8 @@ def make_handler(engine: Engine):
             try:
                 b = self._body()
                 if u.path == "/api/control":
-                    engine.bridge.control(b.get("action", ""), b.get("value"))
-                    return self._json({"ok": True})
+                    res = engine.bridge.control(b.get("action", ""), b.get("value"))
+                    return self._json(dict(res or {}, ok=True))
                 if u.path == "/api/favorites":
                     act = b.get("action")
                     if act == "add":
@@ -648,6 +682,17 @@ def make_handler(engine: Engine):
                     return self._json({"country": engine.set_country(str(b.get("country") or ""))})
                 if u.path == "/api/filter":
                     return self._json({"filter": engine.set_filter(str(b.get("filter", "")))})
+                if u.path == "/api/android":
+                    act = b.get("action")
+                    if not hasattr(engine.bridge, "open_access"):
+                        raise ValueError("VibeDeck is not playing through an app on this device")
+                    if act == "access":
+                        engine.bridge.open_access()
+                    elif act in ("tidal", "app"):
+                        engine.bridge.open_app()
+                    else:
+                        raise ValueError("action must be access or tidal")
+                    return self._json({"ok": True})
                 if u.path == "/api/room":
                     engine.bridge.set_room(b.get("name", ""))
                     remember_room(engine, b.get("name", ""))
@@ -662,12 +707,21 @@ def make_handler(engine: Engine):
     return Handler
 
 
-EDITABLE = ("pear_host", "pear_port", "language", "lastfm_api_key", "getsongbpm_api_key", "demo", "auto_match", "bpm_range")
+EDITABLE = ("player", "pear_host", "pear_port", "language", "lastfm_api_key", "getsongbpm_api_key", "demo", "auto_match", "bpm_range")
 SECRETS = ("lastfm_api_key", "getsongbpm_api_key")
 
 
 BPM_RANGES = ("off", "78-156", "90-180")
 BPM_RANGE_DEFAULT = "78-156"   # how the deck *shows* BPM; the vibe math always allows half/double time
+
+
+def on_android() -> bool:
+    """True inside the Android app (Chaquopy), where the YouTube Music app can be driven."""
+    try:
+        import java  # noqa: F401
+        return True
+    except ImportError:
+        return False
 
 
 def public_config(engine) -> dict:
@@ -684,6 +738,8 @@ def public_config(engine) -> dict:
     out["edition"] = "rebel"
     out["tv_audio"] = bool(getattr(engine, "tv_audio", None))
     out["version"] = __version__
+    out["android"] = on_android()   # this server runs inside the Android app
+    out["player"] = "android" if (out["android"] and cfg.get("player", "android") == "android") else "pear"
     return out
 
 

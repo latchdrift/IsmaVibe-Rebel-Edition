@@ -19,6 +19,7 @@
 
   // whole paragraphs with their bold parts (the quick guide, the setup page)
   const HTML = {
+    "Necesitas la app de YouTube Music con una cuenta <b>Premium</b>: sin Premium, YouTube Music se pausa cuando no está en pantalla, y aquí la pantalla la ocupa VibeDeck. La primera vez Android te pedirá dar a VibeDeck el <b>acceso a notificaciones</b>: no lee tus notificaciones, es la única forma en que Android le deja ver y controlar lo que suena.": "You need the YouTube Music app with a <b>Premium</b> account: without Premium, YouTube Music pauses when it's not on screen, and here the screen is VibeDeck's. The first time, Android will ask you to give VibeDeck <b>notification access</b>: it doesn't read your notifications, it's the only way Android lets it see and control what's playing.",
     "Guía rápida de Vibe<b>Deck</b>": "Vibe<b>Deck</b> quick guide",
     "Qué significa cada cosa. La vuelves a ver cuando quieras con el botón <b>?</b> de arriba.": "What each thing means. Open it again any time with the <b>?</b> button at the top.",
     "<b>Vibra (0–100).</b> Qué tan bien empata con la que suena: tempo, tonalidad, popularidad y lo que YouTube Music considera parecido. Más alto, mejor transición.": "<b>Vibe (0–100).</b> How well it matches what's playing: tempo, key, popularity and what YouTube Music considers similar. Higher means a smoother transition.",
@@ -162,6 +163,9 @@
     "Efectos visuales en esta pantalla": "Visual effects on this screen", "Completo": "Full", "Liviano": "Lite",
     "Completo: fondo con la carátula difuminada y todos los discos girando. Liviano: igual de bonito pero más simple, para TVs y equipos con poca potencia. En automático VibeDeck elige solo.": "Full: blurred cover in the background and every record spinning. Lite: just as nice but simpler, for TVs and low-power devices. On automatic VibeDeck chooses by itself.",
     "Se guarda solo en este dispositivo.": "Saved only on this device.", "Volver a medir este equipo": "Measure this device again",
+    "¿Dónde suena la música?": "Where does the music play?", "YouTube Music aquí": "YouTube Music here", "Pear en un PC": "Pear on a PC",
+    "Mejor ver la consola de un PC con VibeDeck": "Show a PC's VibeDeck console instead",
+    "VibeDeck puede manejar la app de YouTube Music de este mismo celular o tablet, como un control remoto: suena por su parlante, audífonos o Bluetooth. O puede manejar Pear Desktop en un PC.": "VibeDeck can drive the YouTube Music app on this same phone or tablet, like a remote: it plays through its speaker, headphones or Bluetooth. Or it can drive Pear Desktop on a PC.",
     "Modo demo": "Demo mode", "Pruébalo sin parlantes ni cuentas, con música de mentiras.": "Try it with no speakers or accounts, with make-believe music.",
     "Ahora: completo (en el navegador).": "Now: full (in the browser).", "Ahora: liviano, porque este equipo es de 32 bits o tiene poca memoria.": "Now: lite, because this device is 32-bit or low on memory.",
     "Se medirá la próxima vez que abras la consola.": "It will be measured the next time you open the deck.", "Listo, se medirá al volver a la consola": "Done, it will be measured when you go back to the deck",

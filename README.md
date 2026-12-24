@@ -69,6 +69,19 @@ Install **VibeDeck Rebel** from the [latest release](https://github.com/latchdri
 
 **Sound on the TV.** Tap the speaker button (🔊 *Escuchar aquí*) and Pear's sound comes out of the TV too. Only Pear's sound is sent, never anything else from the PC (notifications, voice notes). It arrives about half a second later than on the PC, so turn the PC's volume down to avoid hearing it twice. Needs VibeDeck and Pear on the same Windows 10 (2004 or later) or 11 PC. It uses about 1.5 Mbps of Wi-Fi per device listening; the capture only runs while someone listens.
 
+### No PC? YouTube Music on the phone (beta, Premium)
+
+The app can also run VibeDeck **by itself on a phone or tablet** and drive the **YouTube Music app on that same device**, like a remote: the music plays through its speaker, headphones or Bluetooth, and the deck works as usual (vibe suggestions, BPM and key, Auto-DJ, DJ mode, Explore a country, favorites).
+
+1. Install YouTube Music and sign in with a **Premium** account. Without Premium, YouTube Music pauses whenever it isn't on screen, and here the screen is VibeDeck's.
+2. Open VibeDeck Rebel and tap **📱 Use YouTube Music here** (on the screen that looks for a PC).
+3. The deck asks for **Notification access**. Android only shares other apps' players with apps allowed there. VibeDeck reads no notifications; it's the same permission smartwatches and car apps use to show and control what's playing.
+4. Open YouTube Music, play any song, and come back.
+
+How it works: reading and controlling YouTube Music (play, pause, next, seek, volume) uses Android's public media-session API, the one Google Assistant and Android Auto use. A remote can't add songs to YouTube Music's own queue, so VibeDeck keeps its own "up next" and starts each song when the current one is about to end, trying the standard ways Android offers (play from search, the song's music.youtube.com link, play from URI, the Assistant's play intent) and remembering the one your YouTube Music version accepts. To go back to a PC's console: Settings → *Show a PC's VibeDeck console instead*.
+
+Only on Android (iPhone and iPad don't let apps control other apps' players). Performance: very light, a local call twice a second to read the player, with no extra network. The app is bigger than before (it now carries the VibeDeck server inside), but in PC-console mode nothing extra runs.
+
 ## Config (`config.json`)
 
 | Key | What |
@@ -141,6 +154,8 @@ Idea, design and decisions by latchdrift, with AI as a coding copilot.
 **Explorar un país (🌎):** elige cualquier país y VibeDeck busca su música, pone primero las canciones más parecidas a lo que suena (BPM y tonalidad) y el Auto-DJ te lleva de viaje por allá.
 
 **Modo DJ (⚡):** un DJ en pixeles llena la pantalla y pone la música por ti: pon una canción y él sigue con esa vibra, moviéndose al ritmo de cada canción, con BPM, tonalidad, la hora y tu ciudad en la esquina. Algunas bandas esconden una sorpresa, y el DJ viaja al país de cada canción: los colores de su bandera en la bufanda y un paisaje de esa parte del mundo.
+
+**¿Sin PC? YouTube Music en el celular (beta, Premium):** la app puede correr VibeDeck sola en un celular o tablet y manejar la app de YouTube Music de ese mismo equipo, como un control remoto (suena por su parlante, audífonos o Bluetooth), con todo lo demás igual: sugerencias, BPM y tonalidad, Auto-DJ, Modo DJ, Explorar un país y favoritas. En la pantalla que busca el PC toca *📱 Usar YouTube Music aquí*. Necesitas YouTube Music **Premium**: sin Premium, YouTube Music se pausa cuando no está en pantalla, y aquí la pantalla la ocupa VibeDeck. Android te pide el *acceso a notificaciones*: VibeDeck no lee tus notificaciones, es el mismo permiso que usan los relojes y los carros para mostrar y controlar lo que suena. Solo Android. Muy liviano: leer el reproductor es una consulta local dos veces por segundo, sin red.
 
 **Info del artista (ⓘ):** toca la *i* junto a quien suena: integrantes (Wikidata) y una breve reseña de Wikipedia, con el enlace al artículo.
 

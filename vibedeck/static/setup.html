@@ -76,7 +76,17 @@ button{flex:1;padding:15px;border-radius:14px;border:0;font:inherit;font-weight:
   </div>
 
   <div id="real">
-    <div class="card">
+    <div class="card" id="playercard" hidden>
+      <h2>¿Dónde suena la música?</h2>
+      <p>VibeDeck puede manejar la app de YouTube Music de este mismo celular o tablet, como un control remoto: suena por su parlante, audífonos o Bluetooth. O puede manejar Pear Desktop en un PC.</p>
+      <div class="fx" id="player">
+        <label><input type="radio" name="player" value="android"><span>YouTube Music aquí</span></label>
+        <label><input type="radio" name="player" value="pear"><span>Pear en un PC</span></label>
+      </div>
+      <p id="playerhelp" hidden style="margin:12px 0 0">Necesitas la app de YouTube Music con una cuenta <b>Premium</b>: sin Premium, YouTube Music se pausa cuando no está en pantalla, y aquí la pantalla la ocupa VibeDeck. La primera vez Android te pedirá dar a VibeDeck el <b>acceso a notificaciones</b>: no lee tus notificaciones, es la única forma en que Android le deja ver y controlar lo que suena.</p>
+      <button class="sec" id="usepc" type="button" hidden style="width:100%;padding:11px;font-size:14px;margin-top:12px">Mejor ver la consola de un PC con VibeDeck</button>
+    </div>
+    <div class="card" id="pearcard">
       <h2>Pear Desktop (YouTube Music)</h2>
       <p>VibeDeck Rebel Edition maneja YouTube Music a través de <a href="https://github.com/pear-devs/pear-desktop" target="_blank" rel="noopener">Pear Desktop</a>, la app libre que la comunidad construyó porque YouTube Music no ofrece una API.</p>
       <ol>
@@ -131,6 +141,14 @@ button{flex:1;padding:15px;border-radius:14px;border:0;font:inherit;font-weight:
 const $ = s => document.querySelector(s);
 const F = ["pear_host","pear_port"];
 function syncDemo(){ $("#real").classList.toggle("dim", $("#demo").checked); }
+function syncPlayer(){
+  const c = document.querySelector("input[name=player]:checked"), dev = !!c && c.value === "android";
+  if (!$("#playercard").hidden) $("#pearcard").hidden = dev;
+  $("#playerhelp").hidden = !dev;
+}
+$("#player").onchange = syncPlayer;
+// inside the Android app: go back to showing a PC's console (Pear on the PC)
+if (window.VD && VD.usePC){ $("#usepc").hidden = false; $("#usepc").onclick = () => VD.usePC(); }
 async function load(){
   try{
     const c = await (await fetch("/api/config")).json();
@@ -141,6 +159,10 @@ async function load(){
     if (br) br.checked = true;
     $("#lastfm_api_key").placeholder = c.lastfm_api_key_set ? "•••••• guardado" : "";
     $("#getsongbpm_api_key").placeholder = c.getsongbpm_api_key_set ? "•••••• guardado (déjalo vacío para no cambiarlo)" : "";
+    $("#playercard").hidden = !c.android;
+    const pl = document.querySelector(`input[name=player][value="${c.player || "pear"}"]`);
+    if (pl) pl.checked = true;
+    syncPlayer();
   }catch(e){ $("#msg").textContent = "No se pudo leer la configuración: " + e.message; }
   syncDemo();
 }
@@ -198,6 +220,8 @@ $("#save").onclick = async () => {
   const body = {demo: $("#demo").checked, auto_match: $("#auto_match").checked};
   const br = document.querySelector("input[name=bpmr]:checked");
   if (br) body.bpm_range = br.value;
+  const pl = document.querySelector("input[name=player]:checked");
+  if (pl && !$("#playercard").hidden) body.player = pl.value;
   F.forEach(k => body[k] = $("#"+k).value.trim());
   body.lastfm_api_key = $("#lastfm_api_key").value.trim();
   body.getsongbpm_api_key = $("#getsongbpm_api_key").value.trim();

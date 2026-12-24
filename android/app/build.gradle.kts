@@ -1,11 +1,24 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.chaquo.python")
 }
 
-// The TV/tablet console for VibeDeck Rebel Edition. No server inside: Pear
-// Desktop only runs on a PC, so the app finds the PC running VibeDeck on the
-// home network and shows its console. Small, and fine on 32-bit TVs.
+// VibeDeck Rebel Edition for Android TV, tablets and phones. Two ways to use it:
+//  - Console of a PC: finds the PC running VibeDeck + Pear Desktop on the home
+//    network and shows its console.
+//  - On this device: runs the VibeDeck server inside the app (Chaquopy) and drives
+//    the YouTube Music app on the same phone or tablet (needs Premium).
+// The Python server lives at the repo root (../../vibedeck); copy it into the build.
+val syncVibedeck by tasks.registering(Sync::class) {
+    from(rootDir.parentFile.resolve("vibedeck")) {
+        exclude("**/__pycache__/**", "**/*.pyc")
+    }
+    into(layout.buildDirectory.dir("vdpy/vibedeck"))
+}
+tasks.named("preBuild") { dependsOn(syncVibedeck) }
+// Chaquopy's Python tasks read build/vdpy, so they must run after the sync.
+tasks.matching { it.name.contains("Python") }.configureEach { dependsOn(syncVibedeck) }
 android {
     namespace = "io.github.latchdrift.vibedeckrebel"
     compileSdk = 36
@@ -14,8 +27,13 @@ android {
         applicationId = "io.github.latchdrift.vibedeckrebel"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.6.4"
+        versionCode = 14
+        versionName = "0.7.0-beta.1"
+        ndk {
+            // 64-bit phones/tablets plus 32-bit ARM, which most Android TVs run
+            // (Chaquopy ships 32-bit ARM only up to Python 3.11)
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     // Release signing comes from environment variables (set by GitHub Actions
@@ -49,6 +67,21 @@ android {
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        pip {
+            install("requests>=2.28")
+            install("ytmusicapi>=1.10")
+        }
+    }
+    sourceSets {
+        getByName("main") {
+            srcDir("build/vdpy")
+        }
     }
 }
 

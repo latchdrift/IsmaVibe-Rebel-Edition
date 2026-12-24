@@ -1,10 +1,12 @@
 package io.github.latchdrift.vibedeckrebel
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
@@ -22,6 +24,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -56,6 +60,12 @@ class MainActivity : AppCompatActivity() {
         get() = prefs.getString("server", null)
         set(v) = prefs.edit().putString("server", v).apply()
 
+    // "pc": show the console of a PC running VibeDeck + Pear (the original way)
+    // "device": run VibeDeck here and drive the YouTube Music app on this phone/tablet
+    private var mode: String
+        get() = prefs.getString("mode", "pc") ?: "pc"
+        set(v) = prefs.edit().putString("mode", v).apply()
+
     private val isTv by lazy {
         (getSystemService(UI_MODE_SERVICE) as UiModeManager).currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
     }
@@ -71,6 +81,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MediaBridge.init(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         goImmersive()
         web = newWebView()
@@ -88,8 +99,35 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    /** On this device: start the server inside the app and open its console. */
+    private fun startDevice() {
+        if (searching) return
+        searching = true
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+        ContextCompat.startForegroundService(this, Intent(this, VibeDeckService::class.java))
+        status(tr("Iniciando VibeDeck en este dispositivo…", "Starting VibeDeck on this device…"), "")
+        background {
+            var ok = false
+            val until = System.currentTimeMillis() + 40_000   // the first start unpacks Python
+            while (!ok && System.currentTimeMillis() < until && !isFinishing) {
+                ok = answers(LOCAL)
+                if (!ok) Thread.sleep(500)
+            }
+            searching = false
+            handler.post {
+                if (ok) openDeck(LOCAL)
+                else showPicker(tr("VibeDeck no arrancó en este dispositivo. Intenta otra vez.", "VibeDeck didn't start on this device. Try again."))
+            }
+        }
+    }
+
     /** Saved PC first; if it doesn't answer, look for it on the network. */
     private fun start() {
+        if (mode == "device") { startDevice(); return }
         val saved = server
         if (saved == null) { scan(); return }
         if (searching) return
@@ -228,6 +266,9 @@ class MainActivity : AppCompatActivity() {
             <div class="row"><input id="host" placeholder="192.168.1.90:5000" value="${esc(last)}" inputmode="url">
               <button id="go" onclick="VD.connect(document.getElementById('host').value, '')">${tr("Conectar", "Connect")}</button></div>
             <button id="again" onclick="VD.scan()">${tr("Buscar otra vez", "Search again")}</button>
+            <p style="margin-top:22px">${tr("¿Sin PC? Con YouTube Music Premium, VibeDeck puede manejar la app de YouTube Music de este mismo celular o tablet.",
+                                         "No PC? With YouTube Music Premium, VibeDeck can drive the YouTube Music app on this same phone or tablet.")}</p>
+            <button id="here" onclick="VD.useDevice()">📱 ${tr("Usar YouTube Music aquí", "Use YouTube Music here")}</button>
             <p id="err" class="err"></p>
           </div>
           <script>
@@ -272,6 +313,12 @@ class MainActivity : AppCompatActivity() {
 
     /** Called from the picker page. */
     inner class Bridge {
+        @JavascriptInterface fun useDevice() = handler.post { mode = "device"; startDevice() }.let { }
+        @JavascriptInterface fun usePC() = handler.post {
+            mode = "pc"
+            stopService(Intent(this@MainActivity, VibeDeckService::class.java))
+            scan()
+        }.let { }
         @JavascriptInterface fun scan() = handler.post { this@MainActivity.scan() }.let { }
         @JavascriptInterface fun pick(i: Int) = handler.post {
             found.getOrNull(i)?.let { server = it.first; openDeck(it.first) }
@@ -306,6 +353,7 @@ class MainActivity : AppCompatActivity() {
                 // the PC's own pages stay inside; anything else opens in the browser
                 if (home != null && url.host == home.host && url.port == home.port) return false
                 if (url.host == "vibedeck.local") return false
+                if (url.host == "127.0.0.1" || url.host == "localhost") return false   // the server inside the app
                 try { startActivity(Intent(Intent.ACTION_VIEW, url)) } catch (_: Exception) {}
                 return true
             }
@@ -380,5 +428,9 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacksAndMessages(null)
         web.destroy()
         super.onDestroy()
+    }
+
+    companion object {
+        const val LOCAL = "http://127.0.0.1:5000/"
     }
 }
