@@ -31,10 +31,11 @@ VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 YTMUSIC = {
     "name": "YouTube Music",
     "jclass": "io.github.latchdrift.vibedeckrebel.MediaBridge",
-    "methods": ("search", "link", "uri_web", "intent"),
+    # media_id is only tried once VibeDeck has learned how the app writes its ids
+    "methods": ("media_id", "search", "link", "uri_web", "intent"),
     "valid_id": lambda i: bool(VIDEO_ID.match(i)),
 }
-WAIT = {"search": 7.0, "link": 9.0, "uri_web": 6.0, "intent": 9.0}
+WAIT = {"media_id": 6.0, "search": 7.0, "link": 9.0, "uri_web": 6.0, "intent": 9.0}
 END_MS = 1500          # start the next song this close to the end
 JUMP_WINDOW_MS = 12000  # the app moved on by itself this close to the end: our song wins
 
@@ -69,6 +70,8 @@ class AndroidBridge:
         self.busy = False
         self.starting = None              # {"title", "artist"} while VibeDeck starts a song
         self.attempts: list[dict] = []    # last tries, for /api/diag
+        self.mid_tpl = ""                 # how the app writes media ids, e.g. "{id}" or "vid:{id}"
+        self.last_lookup = ""             # last catalog lookup problem, for /api/diag
         self.picker = picker              # state -> best suggestion (for ⏭ with an empty queue)
         self.history: list[dict] = []     # songs VibeDeck started, for ⏮
         self._ids: dict[str, dict | None] = {}
@@ -124,7 +127,10 @@ class AndroidBridge:
                         hit = t
                         break
                 except Exception as e:  # noqa: BLE001
+                    self.last_lookup = f"{a} - {t_}: {e}"
                     log.debug("catalog lookup failed for %s - %s: %s", a, t_, e)
+            if hit is None:
+                self.last_lookup = self.last_lookup or f"no match for {artist} - {title}"
             with self._lock:
                 self._ids[k] = hit
                 self._resolving.discard(k)
@@ -141,15 +147,37 @@ class AndroidBridge:
         if cur and same_title(cur.get("title", ""), title):
             return cur
         mid = str(r.get("media_id") or "")
-        if mid and self.app["valid_id"](mid):
-            # YouTube Music shares the song's own id: no search needed
-            return {"id": mid, "title": title, "artist": artist}
+        vid = self._id_from_media(mid)
+        if vid:
+            # the app shares the song's own id: no search needed
+            return {"id": vid, "title": title, "artist": artist}
         k = self._key(artist, title)
         with self._lock:
-            if k in self._ids:
-                return self._ids[k]
-        self._resolve_bg(artist, title)
-        return None
+            hit = self._ids.get(k) if k in self._ids else False
+        if hit is False:
+            self._resolve_bg(artist, title)
+            return None
+        if hit and mid and hit["id"] in mid and not self.mid_tpl:
+            # learn how the app writes its media ids ("…{id}…"), to read them
+            # directly from now on and to start songs by id
+            self.mid_tpl = mid.replace(hit["id"], "{id}", 1)
+            log.info("media ids look like %s", self.mid_tpl)
+        return hit
+
+    def _id_from_media(self, mid: str) -> str:
+        if not mid:
+            return ""
+        if self.app["valid_id"](mid):
+            return mid
+        tpl = self.mid_tpl
+        if tpl and "{id}" in tpl:
+            pre, post = tpl.split("{id}", 1)
+            if mid.startswith(pre) and mid.endswith(post):
+                cand = mid[len(pre):len(mid) - len(post) if post else None]
+                if self.app["valid_id"](cand):
+                    return cand
+        m = re.search(r"(?:v=|videoId[=:]|/watch/|^)([A-Za-z0-9_-]{11})(?:$|[&?#/])", mid)
+        return m.group(1) if m else ''
 
     # --------------------------------------------------------- state
     def rooms(self) -> list[dict]:
@@ -344,8 +372,11 @@ class AndroidBridge:
         before = self.raw().get("title", "")
         must_change = same_title(item["title"], before)
         for m in self._order():
+            if m == "media_id" and not self.mid_tpl:
+                continue
+            ident = self.mid_tpl.replace("{id}", item["id"]) if m == "media_id" else item["id"]
             try:
-                sent = bool(self.mb.playTrack(m, item["id"], item.get("title", ""),
+                sent = bool(self.mb.playTrack(m, ident, item.get("title", ""),
                                               item.get("artist", ""), item.get("album", "")))
             except Exception as e:  # noqa: BLE001
                 log.debug("method %s failed to send: %s", m, e)
@@ -376,7 +407,10 @@ class AndroidBridge:
             d = json.loads(str(self.mb.diag()))
         except Exception as e:  # noqa: BLE001
             d = {"error": str(e)}
-        return dict(d, method=self.method, attempts=self.attempts,
+        r = self.raw()
+        d["now"] = {"title": r.get("title"), "artist": r.get("artist"), "media_id": r.get("media_id")}
+        return dict(d, method=self.method, media_id_format=self.mid_tpl, last_lookup=self.last_lookup,
+                    attempts=self.attempts,
                     queue=[f"{i['artist']} - {i['title']}" for i in self.queue])
 
     def _started(self, item: dict, method: str):

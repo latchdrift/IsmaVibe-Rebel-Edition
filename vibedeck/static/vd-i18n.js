@@ -198,6 +198,7 @@
   // the few server messages written in English, for Spanish screens
   const ES = {
     "Play something in Pear Desktop to get suggestions.": "Pon algo a sonar en Pear Desktop para ver sugerencias.",
+    "Play something in YouTube Music to get suggestions.": "Pon algo a sonar en YouTube Music para ver sugerencias.",
     "Configure TIDAL (or Last.fm) in config.json to get suggestions.": "Configura TIDAL (o Last.fm) en la configuración para ver sugerencias.",
     "Auto-DJ: no suggestion available for this song": "Auto-DJ: no hay sugerencias para esta canción",
     "Auto-DJ: nothing in the same kind of music for this song": "Auto-DJ: nada del mismo tipo de música para esta canción",

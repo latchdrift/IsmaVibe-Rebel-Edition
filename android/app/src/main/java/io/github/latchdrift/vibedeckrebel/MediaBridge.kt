@@ -227,6 +227,7 @@ object MediaBridge {
      * one at a time; the Python side checks which one really changed the song
      * and remembers it. Returns false when the method can't even be sent.
      *
+     *   media_id playFromMediaId(<id as YouTube Music writes it>), once learned
      *   search   playFromSearch("title artist") with title/artist extras
      *   link     opens music.youtube.com/watch?v=<id> in YouTube Music, comes back
      *   uri_web  playFromUri(https://music.youtube.com/watch?v=<id>)
@@ -240,6 +241,12 @@ object MediaBridge {
         val url = "https://music.youtube.com/watch?v=$id"
         return try {
             when (method) {
+                "media_id" -> {
+                    // id already written the way YouTube Music writes its own media ids
+                    if (c == null || c.packageName != APP || actions and PlaybackState.ACTION_PLAY_FROM_MEDIA_ID == 0L) return false
+                    c.transportControls.playFromMediaId(id, Bundle())
+                    true
+                }
                 "search" -> {
                     if (c == null || c.packageName != APP || actions and PlaybackState.ACTION_PLAY_FROM_SEARCH == 0L) return false
                     c.transportControls.playFromSearch(query, searchExtras(title, artist, album))

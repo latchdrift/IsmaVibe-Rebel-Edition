@@ -1408,3 +1408,27 @@ def test_android_uses_youtube_music_media_id():
         assert False, "short ids are not YouTube ids"
     except ValueError:
         pass
+
+
+def test_android_learns_media_id_format_and_plays_by_id():
+    mb = FakeMB(accepts="media_id")
+    tried = []
+    orig = mb.playTrack
+
+    def play(method, ident, title, artist, album):
+        tried.append((method, ident))
+        if method == "media_id":
+            mb.s.update(title=title, artist=artist, position_ms=0, media_id=ident)
+            return True
+        return orig(method, ident, title, artist, album)
+    mb.playTrack = play
+    mb.s.update(title="Crying Fire", artist="Avatar", media_id="ytm:AAAAAAAAAA1")
+    b = _bridge(mb, resolver=lambda a, t: {"id": "AAAAAAAAAA1", "title": t, "artist": a})
+    for _ in range(40):
+        if b.state()["tidal_id"]:
+            break
+        time.sleep(0.05)
+    assert b.state()["tidal_id"] == "AAAAAAAAAA1" and b.mid_tpl == "ytm:{id}"
+    assert b.play({"id": "BBBBBBBBBB2", "title": "Fuel", "artist": "Metallica"})
+    assert tried[0] == ("media_id", "ytm:BBBBBBBBBB2") and b.method == "media_id"
+    assert b.state()["tidal_id"] == "BBBBBBBBBB2"     # read straight from the media id now

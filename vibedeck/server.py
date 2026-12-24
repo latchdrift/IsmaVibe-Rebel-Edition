@@ -294,6 +294,15 @@ class Engine:
 
     def _build(self, st: dict) -> dict:
         tid = st.get("tidal_id")
+        if not tid and st.get("title") and hasattr(self.bridge, "open_access") and self.tidal.enabled:
+            # on the phone the app may not share the song's id: find it in the catalog
+            try:
+                hit = self.tidal.search_track(st.get("artist", ""), st.get("title", ""))
+                if hit and hit.get("id"):
+                    tid = hit["id"]
+                    st = dict(st, tidal_id=tid)
+            except Exception as e:  # noqa: BLE001
+                log.info("catalog lookup for the playing song failed: %s", e)
         current = {"title": st.get("title"), "artist": st.get("artist")}
         try:
             if tid and self.tidal.enabled:
@@ -322,8 +331,9 @@ class Engine:
                              for t in lf][: self.n]
                 src = "lastfm"
             else:
-                return {"source": "none", "items": [], "current": current,
-                        "message": "Play something in Pear Desktop to get suggestions."}
+                msg = ("Play something in YouTube Music to get suggestions." if hasattr(self.bridge, "open_access")
+                       else "Play something in Pear Desktop to get suggestions.")
+                return {"source": "none", "items": [], "current": current, "message": msg}
         except Exception as e:  # noqa: BLE001
             log.exception("suggestions failed")
             return {"source": "error", "items": [], "current": current, "message": str(e)}
