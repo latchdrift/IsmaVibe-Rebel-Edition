@@ -1,5 +1,9 @@
 # IsmaVibe Rebel Edition for YM
 
+> **IsmaVibe is now one app.** From version 0.13, the Rebel Edition and IsmaVibe for Sonos are a single app: you pick where the music plays (🏠 Sonos at home, 📱 TIDAL on the phone, 📱 YouTube Music on the phone or 💻 Pear on a PC) and switch whenever you want. Everything from this edition is there: YouTube Music without keys, Pear Desktop, the TV app and *Escuchar aquí*. **New versions are published only at [github.com/latchdrift/IsmaVibe](https://github.com/latchdrift/IsmaVibe).** This repository stays online as it is. On Android, IsmaVibe is a different app from IsmaVibe Rebel: install it from the new repository (in Obtainium, add `https://github.com/latchdrift/IsmaVibe`) and then you can uninstall the Rebel one.
+>
+> **IsmaVibe ahora es una sola app.** Desde la versión 0.13, la Rebel Edition e IsmaVibe for Sonos son una sola app: eliges dónde suena la música (🏠 Sonos en casa, 📱 TIDAL en el celular, 📱 YouTube Music en el celular o 💻 Pear en un PC) y cambias cuando quieras. Todo lo de esta edición está ahí: YouTube Music sin llaves, Pear Desktop, la app del TV y *Escuchar aquí*. **Las versiones nuevas solo se publican en [github.com/latchdrift/IsmaVibe](https://github.com/latchdrift/IsmaVibe).** Este repositorio sigue en línea tal como está. En Android, IsmaVibe es una app distinta de IsmaVibe Rebel: instálala desde el repositorio nuevo (en Obtainium, agrega `https://github.com/latchdrift/IsmaVibe`) y después puedes desinstalar la Rebel.
+
 ```
         |       |
     |   |   |   |       |
