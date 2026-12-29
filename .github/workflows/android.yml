@@ -82,6 +82,12 @@ jobs:
           fi
           ls -la dist
 
+      - name: Show signing fingerprint
+        if: steps.sign.outputs.signed == 'true'
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for f in $(find dist android/app/build/outputs -name "*.apk" 2>/dev/null); do echo "$f"; "$BT/apksigner" verify --print-certs "$f" | grep -i "SHA-256"; done
+
       - uses: actions/upload-artifact@v4
         with:
           name: IsmaVibe-Rebel-apk
